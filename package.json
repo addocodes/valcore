@@ -1,0 +1,195 @@
+{
+  "name": "valcore",
+  "version": "1.0.4",
+  "description": "Chainable, Robust validation library for Node.js, browsers, Vue, Quasar, Express, and NestJS. Zero dependencies, no build step. ESM + CommonJS + UMD + TypeScript.",
+  "keywords": [
+    "valcore",
+    "validation",
+    "validator",
+    "validate",
+    "joi",
+    "yup",
+    "zod",
+    "chainable",
+    "schema",
+    "schema validation",
+    "form",
+    "form-validation",
+    "input-validation",
+    "universal validator",
+    "form guard",
+    "vue",
+    "vue3",
+    "quasar",
+    "vuetify",
+    "nuxt",
+    "react",
+    "next",
+    "express",
+    "nextjs",
+    "svelte",
+    "sveltekit",
+    "solid",
+    "solidjs",
+    "angular",
+    "alpine",
+    "alpinejs",
+    "node",
+    "browser",
+    "esm",
+    "cjs",
+    "umd",
+    "typescript",
+    "vorix"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/addocodes/valcore.git"
+  },
+  "homepage": "https://addocodes.github.io/valcore/",
+  "bugs": {
+    "url": "https://github.com/addocodes/valcore/issues",
+    "email": "constantaddo@yahoo.com"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/addocodes"
+    }
+  ],
+  "license": "ISC",
+  "author": {
+    "name": "Constant Addo",
+    "email": "constantaddo@gmail.com",
+    "url": "https://github.com/addocodes"
+  },
+  "type": "module",
+  "main": "./build/validator.cjs",
+  "module": "./src/index.js",
+  "browser": "./build/validator.umd.js",
+  "types": "./src/index.d.ts",
+  "unpkg": "./build/validator.umd.js",
+  "jsdelivr": "./build/validator.umd.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js",
+      "require": "./build/validator.cjs",
+      "browser": "./build/validator.umd.js",
+      "default": "./src/index.js"
+    },
+    "./presets": {
+      "types": "./src/index.d.ts",
+      "import": "./src/presets.js",
+      "require": "./build/validator.cjs",
+      "default": "./src/presets.js"
+    },
+    "./vue": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./react": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./svelte": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./solid": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./angular": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./alpine": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./vanilla": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./esm": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./cjs": {
+      "types": "./src/index.d.ts",
+      "default": "./build/validator.cjs"
+    },
+    "./umd": {
+      "types": "./src/index.d.ts",
+      "default": "./build/validator.umd.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "build/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "test:esm": "node --test test/test-esm.mjs",
+    "test:cjs": "node --test test/test-cjs.cjs",
+    "test:adapters": "node --test test/test-adapters.mjs",
+    "test:presets": "node --test test/test-presets.mjs",
+    "test:types": "tsc --noEmit --strict test/test-types.ts",
+    "test:all": "node test/run-all.mjs && npm run test:types",
+    "test:watch": "node --test --watch test/",
+    "prepublishOnly": "npm run test:all"
+  },
+  "peerDependencies": {
+    "vue": "^3.0.0",
+    "react": "^17.0.0 || ^18.0.0",
+    "svelte": "^3.0.0 || ^4.0.0",
+    "solid-js": "^1.0.0",
+    "@angular/core": "^14.0.0",
+    "alpinejs": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
+    },
+    "alpinejs": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions",
+    "node >= 14"
+  ],
+  "directories": {
+    "lib": "src",
+    "test": "test",
+    "doc": "docs"
+  }
+}

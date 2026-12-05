@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valcore — Chainable Validation for Every Framework</title>
+  <meta name="description" content="Chainable validation for every JavaScript framework and runtime. Zero dependencies. ESM + CommonJS + UMD + TypeScript.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="logo">
+    <span class="logo-mark">V</span>
+    <span>Valcore</span>
+    <span class="version">v1.0.0</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="presets.html">Presets</a>
+    <a href="frameworks.html">Frameworks</a>
+    <a href="https://github.com/addocodes/valcore" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>Chainable validation<br>for every JavaScript framework</h1>
+  <p class="lead">
+    One tiny library. ESM + CJS + UMD + TypeScript. Zero runtime dependencies.
+    Ready-made presets and first-class adapters for Vue, Quasar, React, Svelte,
+    Solid, Angular, Alpine.js, and vanilla HTML.
+  </p>
+  <div class="badges">
+    <span class="badge">📦 ~15KB gzipped</span>
+    <span class="badge">🚀 Zero runtime deps</span>
+    <span class="badge">🎯 45+ validators</span>
+    <span class="badge">🧪 Full TypeScript</span>
+    <span class="badge">🎁 12 form presets</span>
+  </div>
+  <div class="cta">
+    <a href="guide.html" class="btn btn-primary">Get started →</a>
+    <a href="api.html" class="btn btn-secondary">API reference</a>
+  </div>
+</header>
+
+<main class="layout" style="grid-template-columns: 1fr; max-width: 1100px;">
+  <div class="main">
+
+    <h2>Why Valcore?</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="icon">🔗</div>
+        <h3>Fully chainable</h3>
+        <p>
+            Build schemas with readable method chains —
+            <code>V.string().required().email()</code>.
+        </p>
+      </div>
+      <div class="card">
+        <div class="icon">🎁</div>
+        <h3>Built-in presets</h3>
+        <p>Email, password, full name, age, and 12 ready-made form presets. Extend or override anything.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🌐</div>
+        <h3>Framework adapters</h3>
+        <p>Vue, Quasar, Vuetify, React, Next.js, Svelte, Solid, Angular, Alpine.js, vanilla HTML.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🧠</div>
+        <h3>Cross-field refs</h3>
+        <p>Compare passwords, date ranges, or any two fields with <code>V.ref('field')</code>.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔄</div>
+        <h3>Async rules</h3>
+        <p>Check email uniqueness against your API without leaving the schema.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🧪</div>
+        <h3>Full TypeScript</h3>
+        <p>Autocomplete preserved through every chain method. Zero <code>any</code> leaks.</p>
+      </div>
+    </div>
+
+    <h2>Install</h2>
+    <pre data-lang="bash"><code>npm install valcore</code></pre>
+
+    <h2>Quick start</h2>
+    <pre data-lang="js"><code>import V from 'valcore';
+
+const emailSchema = V.string()
+  .required('Email is required')
+  .email('Please enter a valid email')
+  .label('Email');
+
+const result = emailSchema.validate('test@example.com');
+// { valid: true, error: null, errors: [], value: 'test@example.com' }</code></pre>
+
+    <h2>Ready-made presets</h2>
+    <pre data-lang="js"><code>import V, { presets } from 'valcore';
+
+const loginSchema = presets.loginForm();
+const userSchema  = presets.userForm();
+const checkout    = presets.checkoutForm();
+
+// Or use field presets individually
+presets.email.validate('jane@example.com');
+presets.fullName.validate('Jane van der Doe');</code></pre>
+
+    <h2>Every framework</h2>
+    <pre data-lang="js"><code>// Auto-detects the framework running on the page
+const field = V.adapter(schema, valueOrRefOrSignal);
+
+// Or pick one directly
+V.forVue(schema, ref)          // Vue 3 + Quasar + Vuetify
+V.forReact(schema, value)      // React + Next.js
+V.forSvelte(schema)            // Svelte + SvelteKit
+V.forSolid(schema, signal)     // Solid
+V.forAngular(schema)           // Angular
+V.forAlpine(schema)            // Alpine.js
+V.forVanilla(schema, element)  // Vanilla HTML</code></pre>
+
+    <div class="callout callout-info">
+      <strong>Explore the docs</strong>
+      <p>
+        <a href="guide.html">Full guide</a> ·
+        <a href="api.html">API reference</a> ·
+        <a href="presets.html">Presets</a> ·
+        <a href="frameworks.html">Framework adapters</a>
+      </p>
+    </div>
+
+    <h2>Everything in one import</h2>
+    <table>
+      <thead>
+        <tr><th>What you get</th><th>Where</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Schema factories</td><td><code>V.string()</code>, <code>V.number()</code>, <code>V.boolean()</code>, <code>V.date()</code>, <code>V.array()</code>, <code>V.object()</code>, <code>V.alternatives()</code>, <code>V.any()</code></td></tr>
+        <tr><td>Cross-field refs</td><td><code>V.ref('path')</code></td></tr>
+        <tr><td>Rule helpers</td><td><code>V.rule()</code>, <code>V.rules()</code>, <code>V.ruleAsync()</code>, <code>V.rulesAsync()</code></td></tr>
+        <tr><td>Framework adapters</td><td><code>V.forVue()</code>, <code>V.forReact()</code>, <code>V.forSvelte()</code>, <code>V.forSolid()</code>, <code>V.forAngular()</code>, <code>V.forAlpine()</code>, <code>V.forVanilla()</code>, <code>V.bind()</code>, <code>V.adapter()</code></td></tr>
+        <tr><td>Presets</td><td><code>V.presets.email</code>, <code>V.presets.loginForm()</code>, <code>V.presets.toRulesMap()</code></td></tr>
+        <tr><td>Assertions</td><td><code>V.assert()</code>, <code>V.assertAsync()</code></td></tr>
+        <tr><td>Classes</td><td><code>V.Schema</code>, <code>V.StringSchema</code>, <code>V.Ref</code>, etc.</td></tr>
+      </tbody>
+    </table>
+
+  </div>
+</main>
+
+<footer>
+  <p>
+    Valcore · ISC © <span id="copyright-year"></span> Addo Constant ·
+    <a href="https://github.com/addocodes/valcore">GitHub</a>
+  </p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

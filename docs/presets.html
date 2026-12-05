@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presets — Valcore</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="logo">
+    <span class="logo-mark">V</span>
+    <span>Valcore</span>
+    <span class="version">v1.0.0</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="presets.html" class="active">Presets</a>
+    <a href="frameworks.html">Frameworks</a>
+    <a href="https://github.com/addocodes/valcore" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h4>Field presets</h4>
+    <ul>
+      <li><a href="#fields">All fields</a></li>
+    </ul>
+    <h4>Form presets</h4>
+    <ul>
+      <li><a href="#loginForm">loginForm</a></li>
+      <li><a href="#registerForm">registerForm</a></li>
+      <li><a href="#signupForm">signupForm</a></li>
+      <li><a href="#resetPasswordForm">resetPasswordForm</a></li>
+      <li><a href="#changePasswordForm">changePasswordForm</a></li>
+      <li><a href="#profileForm">profileForm</a></li>
+      <li><a href="#addressForm">addressForm</a></li>
+      <li><a href="#contactForm">contactForm</a></li>
+      <li><a href="#otpForm">otpForm</a></li>
+      <li><a href="#twoFactorForm">twoFactorForm</a></li>
+      <li><a href="#checkoutForm">checkoutForm</a></li>
+      <li><a href="#apiKeyForm">apiKeyForm</a></li>
+      <li><a href="#userForm">userForm</a></li>
+    </ul>
+    <h4>Helpers</h4>
+    <ul>
+      <li><a href="#userShape">userShape</a></li>
+      <li><a href="#toRulesMap">toRulesMap</a></li>
+      <li><a href="#toAsyncRulesMap">toAsyncRulesMap</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+
+    <h1>Presets</h1>
+    <p class="subtitle">Ready-made schemas and full form definitions. Import via <code>V.presets</code> or from <code>valcore/presets</code>.</p>
+
+    <h2 id="fields">Field presets</h2>
+    <p>Every preset is a fully-built schema. Use directly, extend, or override. Example chain using multiple presets:</p>
+    <pre data-lang="js"><code>import V, { presets } from 'valcore';
+
+const customField = presets.fullName
+  .min(3, 'Each name part must be at least 3 characters')
+  .max(40, 'Each name part must be at most 40 characters')
+  .required('Please enter your full name')
+  .label('Your full name');</code></pre>
+
+    <h3>presets.email</h3>
+    <pre data-lang="js"><code>V.string().required().email().label('Email')</code></pre>
+
+    <h3>presets.password</h3>
+    <pre data-lang="js"><code>V.string().required().password(8).label('Password')</code></pre>
+
+    <h3>presets.fullName</h3>
+    <pre data-lang="js"><code>V.string()
+  .required('Full name is required')
+  .words({ min: 2, max: 4 })
+  .min(2).max(30)
+  .wordPattern(/^[A-Za-z][A-Za-z'-]*$/, 'Names may only contain letters, hyphens, and apostrophes')
+  .label('Full name')</code></pre>
+
+    <h3>presets.firstName</h3>
+    <pre data-lang="js"><code>V.string().required('First name is required').min(2).max(30).label('First name')</code></pre>
+
+    <h3>presets.lastName</h3>
+    <pre data-lang="js"><code>V.string().required('Last name is required').min(2).max(30).label('Last name')</code></pre>
+
+    <h3>presets.username</h3>
+    <pre data-lang="js"><code>V.string().required('Username is required').min(3).max(20).alphanum().label('Username')</code></pre>
+
+    <h3>presets.age</h3>
+    <pre data-lang="js"><code>V.number()
+  .required('Age is required')
+  .integer()
+  .min(18, 'You must be at least 18 years old')
+  .max(120)
+  .label('Age')</code></pre>
+
+    <h3>presets.role</h3>
+    <pre data-lang="js"><code>V.string().required('Role is required').valid('user', 'admin').label('Role')</code></pre>
+
+    <h3>presets.phone</h3>
+    <pre data-lang="js"><code>V.string()
+  .required('Phone is required')
+  .pattern(/^\+?\d{7,15}$/, 'Please enter a valid phone number')
+  .label('Phone')</code></pre>
+
+    <h3>presets.url</h3>
+    <pre data-lang="js"><code>V.string().url('Please enter a valid URL').label('Website')</code></pre>
+
+    <h3>presets.uuid</h3>
+    <pre data-lang="js"><code>V.string().required().uuid('Please enter a valid UUID').label('ID')</code></pre>
+
+    <h3>presets.website</h3>
+    <pre data-lang="js"><code>V.string().url('Please enter a valid URL').label('Website')</code></pre>
+
+    <h3>presets.notes</h3>
+    <pre data-lang="js"><code>V.string().max(500, 'Notes must be at most 500 characters').label('Notes')</code></pre>
+
+    <h3>presets.slug</h3>
+    <pre data-lang="js"><code>V.string()
+  .required()
+  .min(2).max(80)
+  .pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase words separated by hyphens')
+  .label('Slug')</code></pre>
+
+    <h3>presets.token</h3>
+    <pre data-lang="js"><code>V.string().required().min(16, 'Token is too short').label('Token')</code></pre>
+
+    <h3>presets.pin</h3>
+    <pre data-lang="js"><code>V.string().required().pattern(/^\d{4,8}$/, 'PIN must be 4–8 digits').label('PIN')</code></pre>
+
+    <h3>presets.otp</h3>
+    <pre data-lang="js"><code>V.string().required().pattern(/^\d{6}$/, 'Code must be 6 digits').label('Verification code')</code></pre>
+
+    <h3>presets.dob</h3>
+    <pre data-lang="js"><code>V.date().required('Date of birth is required').past('Date of birth must be in the past').label('Date of birth')</code></pre>
+
+    <h3>presets.country</h3>
+    <pre data-lang="js"><code>V.string().required().min(2).label('Country')</code></pre>
+
+    <h3>presets.postalCode</h3>
+    <pre data-lang="js"><code>V.string().required().min(3).max(10).alphanum().label('Postal code')</code></pre>
+
+    <h3>presets.addressLine</h3>
+    <pre data-lang="js"><code>V.string().required().min(5).max(120).label('Address')</code></pre>
+
+    <h3>presets.city</h3>
+    <pre data-lang="js"><code>V.string().required().min(2).max(60).wordPattern(/^[A-Za-z .'-]+$/, 'Invalid city name').label('City')</code></pre>
+
+    <h3>presets.state</h3>
+    <pre data-lang="js"><code>V.string().min(2).max(60).label('State / Province')</code></pre>
+
+    <h3>presets.terms</h3>
+    <pre data-lang="js"><code>V.boolean().truthy(true, 'true').required('You must accept the terms').label('Terms')</code></pre>
+
+    <h2>Form presets</h2>
+    <p>Each returns a fully configured <code>V.object({...})</code>, already <code>.strict()</code> where appropriate. All accept an <code>overrides</code> object. Example chaining off a form preset:</p>
+    <pre data-lang="js"><code>const signup = presets.registerForm()
+  .keys({
+    ...presets.userShape(),
+    invitationCode: V.string().required().min(6).label('Invitation code'),
+  })
+  .abortEarly(false)
+  .strict();</code></pre>
+
+    <h3 id="loginForm">presets.loginForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  email:    V.string().required('Email is required').email().label('Email'),
+  password: V.string().required('Password is required').min(1).label('Password'),
+}).strict()</code></pre>
+
+    <h3 id="registerForm">presets.registerForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  fullName: V.string().required('Full name is required')
+    .words({ min: 2, max: 4 }).min(2).max(30)
+    .wordPattern(/^[A-Za-z][A-Za-z'-]*$/, 'Invalid characters')
+    .label('Full name'),
+  email:    V.string().required().email().label('Email'),
+  password: V.string().required().password(8).label('Password'),
+  confirm:  V.string().required()
+    .custom((v, ctx) =&gt; v === ctx.parent.password || 'Passwords do not match')
+    .label('Confirm password'),
+  age:      V.number().required().integer().min(18).max(120).label('Age'),
+  role:     V.string().required().valid('user', 'admin').label('Role'),
+  terms:    V.boolean().truthy(true, 'true').required('You must accept the terms').label('Terms'),
+}).abortEarly(false).strict()</code></pre>
+
+    <h3 id="signupForm">presets.signupForm()</h3>
+    <pre data-lang="js"><code>// Alias of registerForm()
+presets.signupForm() === presets.registerForm()</code></pre>
+
+    <h3 id="resetPasswordForm">presets.resetPasswordForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  email: V.string().required().email().label('Email'),
+}).strict()</code></pre>
+
+    <h3 id="changePasswordForm">presets.changePasswordForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  current:  V.string().required('Current password is required').label('Current password'),
+  password: V.string().required().password(8).label('Password'),
+  confirm:  V.string().required()
+    .custom((v, ctx) =&gt; v === ctx.parent.password || 'Passwords do not match')
+    .label('Confirm password'),
+}).abortEarly(false).strict()</code></pre>
+
+    <h3 id="profileForm">presets.profileForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  fullName: V.string().required().words({ min: 2, max: 4 }).min(2).max(30).label('Full name'),
+  email:    V.string().required().email().label('Email'),
+  phone:    V.string().required().pattern(/^\+?\d{7,15}$/).label('Phone'),
+  website:  V.string().url().label('Website'),
+  notes:    V.string().max(500).label('Notes'),
+}).strict()</code></pre>
+
+    <h3 id="addressForm">presets.addressForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  addressLine: V.string().required().min(5).max(120).label('Address'),
+  city:        V.string().required().min(2).max(60).label('City'),
+  state:       V.string().min(2).max(60).label('State / Province'),
+  postalCode:  V.string().required().min(3).max(10).alphanum().label('Postal code'),
+  country:     V.string().required().min(2).label('Country'),
+}).abortEarly(false).strict()</code></pre>
+
+    <h3 id="contactForm">presets.contactForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  name:    V.string().required().words({ min: 2, max: 4 }).min(2).max(30).label('Full name'),
+  email:   V.string().required().email().label('Email'),
+  subject: V.string().required().min(2).max(120).label('Subject'),
+  message: V.string().required().min(10).max(2000).label('Message'),
+}).abortEarly(false).strict()</code></pre>
+
+    <h3 id="otpForm">presets.otpForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  otp: V.string().required().pattern(/^\d{6}$/, 'Code must be 6 digits').label('Verification code'),
+}).strict()</code></pre>
+
+    <h3 id="twoFactorForm">presets.twoFactorForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  otp:      V.string().required().pattern(/^\d{6}$/).label('Verification code'),
+  remember: V.boolean().optional().label('Remember this device'),
+}).strict()</code></pre>
+
+    <h3 id="checkoutForm">presets.checkoutForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  fullName:   V.string().required().words({ min: 2, max: 4 }).min(2).max(30).label('Full name'),
+  email:      V.string().required().email().label('Email'),
+  phone:      V.string().required().pattern(/^\+?\d{7,15}$/).label('Phone'),
+  cardNumber: V.string().required().creditCard('Invalid card number').label('Card number'),
+  cardExpiry: V.string().required().pattern(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Use MM/YY').label('Expiry'),
+  cardCvc:    V.string().required().pattern(/^\d{3,4}$/).label('CVC'),
+  addressLine:V.string().required().min(5).max(120).label('Address'),
+  city:       V.string().required().min(2).max(60).label('City'),
+  postalCode: V.string().required().min(3).max(10).alphanum().label('Postal code'),
+  country:    V.string().required().min(2).label('Country'),
+}).abortEarly(false).strict()</code></pre>
+
+    <h3 id="apiKeyForm">presets.apiKeyForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  label:     V.string().required().min(2).max(40).label('Label'),
+  token:     V.string().required().min(16).label('Token'),
+  expiresAt: V.date().optional().future().label('Expires at'),
+}).strict()</code></pre>
+
+    <h3 id="userForm">presets.userForm()</h3>
+    <pre data-lang="js"><code>V.object({
+  email:    V.string().required().email().label('Email'),
+  password: V.string().required().password(8).label('Password'),
+  fullName: V.string().required().words({ min: 2, max: 4 }).min(2).max(30).label('Full name'),
+  age:      V.number().required().integer().min(18).max(120).label('Age'),
+  role:     V.string().required().valid('user', 'admin').label('Role'),
+}).strict()</code></pre>
+
+    <h2>Helpers</h2>
+
+    <h3 id="userShape">presets.userShape()</h3>
+    <pre data-lang="js"><code>presets.userShape()
+// {
+//   email:    V.string().required().email().label('Email'),
+//   password: V.string().required().password(8).label('Password'),
+//   fullName: V.string().required().words({ min: 2, max: 4 }).min(2).max(30).label('Full name'),
+//   age:      V.number().required().integer().min(18).max(120).label('Age'),
+//   role:     V.string().required().valid('user', 'admin').label('Role'),
+// }</code></pre>
+
+    <h3 id="toRulesMap">presets.toRulesMap(shapeOrSchema)</h3>
+    <pre data-lang="js"><code>const qRules = presets.toRulesMap(presets.userShape());
+// {
+//   email:    [() =&gt; true | string],
+//   password: [() =&gt; true | string],
+//   fullName: [() =&gt; true | string],
+//   age:      [() =&gt; true | string],
+//   role:     [() =&gt; true | string],
+// }</code></pre>
+
+    <h3 id="toAsyncRulesMap">presets.toAsyncRulesMap(shapeOrSchema)</h3>
+    <pre data-lang="js"><code>const qRulesAsync = presets.toAsyncRulesMap(presets.userShape());
+// same shape, each function returns a Promise</code></pre>
+
+    <h2>Overrides</h2>
+    <p>Every form preset accepts an overrides object merged on top of the defaults:</p>
+    <pre data-lang="js"><code>const loginSchema = presets.loginForm({
+  password: V.string().required().min(4).label('Password'),  // relax min
+});</code></pre>
+
+  </main>
+
+  <aside class="toc">
+    <h4>On this page</h4>
+    <ul>
+      <li><a href="#fields">Field presets</a></li>
+      <li><a href="#loginForm">loginForm</a></li>
+      <li><a href="#registerForm">registerForm</a></li>
+      <li><a href="#changePasswordForm">changePasswordForm</a></li>
+      <li><a href="#checkoutForm">checkoutForm</a></li>
+      <li><a href="#userForm">userForm</a></li>
+      <li><a href="#userShape">userShape</a></li>
+      <li><a href="#toRulesMap">toRulesMap</a></li>
+      <li><a href="#toAsyncRulesMap">toAsyncRulesMap</a></li>
+    </ul>
+  </aside>
+
+</div>
+
+<footer>
+  <p>Valcore · ISC © <span id="copyright-year"></span> Addo Constant · <a href="https://github.com/addocodes/valcore">GitHub</a></p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

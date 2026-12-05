@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Reference — Valcore</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="logo">
+    <span class="logo-mark">V</span>
+    <span>Valcore</span>
+    <span class="version">v1.0.0</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html" class="active">API</a>
+    <a href="presets.html">Presets</a>
+    <a href="frameworks.html">Frameworks</a>
+    <a href="https://github.com/addocodes/valcore" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h4>Factories</h4>
+    <ul>
+      <li><a href="#string">V.string()</a></li>
+      <li><a href="#number">V.number()</a></li>
+      <li><a href="#boolean">V.boolean()</a></li>
+      <li><a href="#date">V.date()</a></li>
+      <li><a href="#array">V.array()</a></li>
+      <li><a href="#object">V.object()</a></li>
+      <li><a href="#alternatives">V.alternatives()</a></li>
+      <li><a href="#any">V.any()</a></li>
+      <li><a href="#ref">V.ref()</a></li>
+    </ul>
+    <h4>Helpers</h4>
+    <ul>
+      <li><a href="#rules">V.rule / rules</a></li>
+      <li><a href="#assert">V.assert / assertAsync</a></li>
+      <li><a href="#classes">Classes</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+
+    <h1>API reference</h1>
+    <p class="subtitle">Complete reference for every factory, method, and helper exposed by Valcore. Every section starts with a full chaining example, followed by the per-method table.</p>
+
+    <div class="search-box">
+      <input id="docs-search" type="search" placeholder="Search the API…" autocomplete="off">
+    </div>
+
+    <!-- ==================== STRING ==================== -->
+    <h2 id="string">V.string()</h2>
+    <p>Returns a <code>StringSchema</code>. All methods return <code>this</code> for chaining.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const schema = V.string()
+  // ── length ─────────────────────────────────────
+  .min(2, 'At least 2 characters')
+  .max(120, 'At most 120 characters')
+  .length(10)                 // exact — overrides above if used alone
+  .strMin(5).strMax(255)      // whole-string, safe with .words()
+  // ── shape ──────────────────────────────────────
+  .pattern(/^[a-zA-Z0-9._-]+$/, 'Invalid characters')
+  .alphanum()
+  // ── well-known formats ─────────────────────────
+  .email()
+  .url()
+  .uuid()
+  .creditCard()
+  .hex({ byteAligned: true })
+  .base64({ paddingRequired: false })
+  .dataUri()
+  .ip({ version: ['ipv4', 'ipv6'], cidr: 'optional' })
+  .uri({ scheme: ['https'], allowRelative: false, relativeOnly: false })
+  .domain({ minDomainSegments: 2 })
+  // ── transforms ─────────────────────────────────
+  .trim()
+  .lowercase()
+  .uppercase()
+  // ── allow / deny lists ─────────────────────────
+  .valid('yes', 'no')
+  .invalid('root', 'admin')
+  .in(['a', 'b'])
+  .notIn(['x', 'y'])
+  // ── preset ─────────────────────────────────────
+  .password(8)
+  // ── multi-word (full names) ────────────────────
+  .words({ min: 2, max: 4 })
+  .splitBy(/\s+/)
+  .wordPattern(/^[A-Za-z][A-Za-z'-]*$/, 'Invalid characters')
+  // ── from the base schema ───────────────────────
+  .required('Field is required')
+  .label('Field');</code></pre>
+
+    <h3>Realistic example</h3>
+    <pre data-lang="js"><code>const username = V.string()
+  .trim()
+  .lowercase()
+  .required('Username is required')
+  .min(3).max(20)
+  .alphanum()
+  .invalid('root', 'admin', 'test')
+  .label('Username');</code></pre>
+
+    <h3>Method table</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>.min(n, msg?)</code></td><td>Min length (or per-word min when <code>.words()</code> is active).</td></tr>
+        <tr><td><code>.max(n, msg?)</code></td><td>Max length (or per-word max).</td></tr>
+        <tr><td><code>.length(n, msg?)</code></td><td>Exact length.</td></tr>
+        <tr><td><code>.strMin(n, msg?)</code></td><td>Whole-string min length.</td></tr>
+        <tr><td><code>.strMax(n, msg?)</code></td><td>Whole-string max length.</td></tr>
+        <tr><td><code>.pattern(regex, msg?)</code></td><td>Must match the regex.</td></tr>
+        <tr><td><code>.email(msg?)</code></td><td>Valid email address.</td></tr>
+        <tr><td><code>.url(msg?)</code></td><td>Valid <code>http(s)</code> URL.</td></tr>
+        <tr><td><code>.uuid(msg?)</code></td><td>Valid UUID (v1–v5).</td></tr>
+        <tr><td><code>.alphanum(msg?)</code></td><td>Only letters and digits.</td></tr>
+        <tr><td><code>.creditCard(msg?)</code></td><td>Valid credit-card number (Luhn).</td></tr>
+        <tr><td><code>.hex({ byteAligned? }, msg?)</code></td><td>Valid hex string.</td></tr>
+        <tr><td><code>.base64({ paddingRequired? }, msg?)</code></td><td>Valid base64 string.</td></tr>
+        <tr><td><code>.dataUri(msg?)</code></td><td>Valid <code>data:</code> URI.</td></tr>
+        <tr><td><code>.ip({ version, cidr }, msg?)</code></td><td>Valid IP (v4, v6, optional CIDR).</td></tr>
+        <tr><td><code>.uri({ scheme, allowRelative, relativeOnly }, msg?)</code></td><td>Valid URI.</td></tr>
+        <tr><td><code>.domain({ minDomainSegments }, msg?)</code></td><td>Valid domain name.</td></tr>
+        <tr><td><code>.trim()</code></td><td>Transform: strip whitespace.</td></tr>
+        <tr><td><code>.lowercase()</code></td><td>Transform: lowercase.</td></tr>
+        <tr><td><code>.uppercase()</code></td><td>Transform: uppercase.</td></tr>
+        <tr><td><code>.valid(...values)</code></td><td>Value must be one of these.</td></tr>
+        <tr><td><code>.invalid(...values)</code></td><td>Value must not be one of these.</td></tr>
+        <tr><td><code>.in(values, msg?)</code></td><td>Alias of <code>.valid()</code>.</td></tr>
+        <tr><td><code>.notIn(values, msg?)</code></td><td>Alias of <code>.invalid()</code>.</td></tr>
+        <tr><td><code>.password(minLength?, msg?)</code></td><td>Preset: upper + lower + digit + symbol + min length.</td></tr>
+        <tr><td><code>.words(config?, msg?)</code></td><td>Enable multi-word validation.</td></tr>
+        <tr><td><code>.word(config?)</code></td><td>Alias of <code>.words()</code>.</td></tr>
+        <tr><td><code>.splitBy(regex)</code></td><td>Custom word delimiter.</td></tr>
+        <tr><td><code>.wordPattern(regex, msg?)</code></td><td>Each word must match the regex.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== NUMBER ==================== -->
+    <h2 id="number">V.number()</h2>
+    <p>Returns a <code>NumberSchema</code>.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const schema = V.number()
+  // ── range ──────────────────────────────────────
+  .min(0, 'Must be ≥ 0')
+  .max(100, 'Must be ≤ 100')
+  .greater(-1)               // strictly &gt; -1
+  .less(101)                 // strictly &lt; 101
+  // ── shape ──────────────────────────────────────
+  .integer()
+  .positive()
+  .negative()
+  .multiple(5)
+  .precision(2)
+  .port()
+  // ── cross-field ────────────────────────────────
+  .greaterRef('minPrice')
+  .lessRef(V.ref('maxPrice'))
+  // ── from the base schema ───────────────────────
+  .required('Amount is required')
+  .label('Amount');</code></pre>
+
+    <h3>Realistic example</h3>
+    <pre data-lang="js"><code>const price = V.number()
+  .required('Price is required')
+  .positive()
+  .precision(2)
+  .max(1000000)
+  .label('Price');
+
+const qty = V.number()
+  .required()
+  .integer()
+  .min(1)
+  .max(999)
+  .label('Quantity');</code></pre>
+
+    <h3>Method table</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>.min(n, msg?)</code></td><td>Value ≥ <code>n</code>. Accepts <code>V.ref()</code>.</td></tr>
+        <tr><td><code>.max(n, msg?)</code></td><td>Value ≤ <code>n</code>.</td></tr>
+        <tr><td><code>.greater(n, msg?)</code></td><td>Strictly greater than <code>n</code>.</td></tr>
+        <tr><td><code>.less(n, msg?)</code></td><td>Strictly less than <code>n</code>.</td></tr>
+        <tr><td><code>.integer(msg?)</code></td><td>Whole number.</td></tr>
+        <tr><td><code>.positive(msg?)</code></td><td>Value &gt; 0.</td></tr>
+        <tr><td><code>.negative(msg?)</code></td><td>Value &lt; 0.</td></tr>
+        <tr><td><code>.multiple(n, msg?)</code></td><td>Multiple of <code>n</code>.</td></tr>
+        <tr><td><code>.precision(n, msg?)</code></td><td>At most <code>n</code> decimal places.</td></tr>
+        <tr><td><code>.port(msg?)</code></td><td>Integer 1–65535.</td></tr>
+        <tr><td><code>.greaterRef(path, msg?)</code></td><td>Greater than another field.</td></tr>
+        <tr><td><code>.lessRef(path, msg?)</code></td><td>Less than another field.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== BOOLEAN ==================== -->
+    <h2 id="boolean">V.boolean()</h2>
+    <p>Returns a <code>BooleanSchema</code>. By default accepts <code>true</code>, <code>false</code>, <code>'true'</code>, <code>'false'</code>, <code>0</code>, and <code>1</code>.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const schema = V.boolean()
+  // ── strictness ─────────────────────────────────
+  .strict()                         // only real true/false
+  // ── custom truthy / falsy ──────────────────────
+  .truthy(true, 1, 'yes', 'on')
+  .falsy(false, 0, 'no', 'off')
+  // ── from the base schema ───────────────────────
+  .required('You must accept')
+  .label('Accept terms');</code></pre>
+
+    <h3>Realistic example</h3>
+    <pre data-lang="js"><code>const terms = V.boolean()
+  .truthy(true, 'true', 1)
+  .required('You must accept the terms')
+  .label('Terms');</code></pre>
+
+    <h3>Method table</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>.strict()</code></td><td>Only accept real <code>true</code>/<code>false</code>.</td></tr>
+        <tr><td><code>.truthy(...values)</code></td><td>Must be one of these truthy values.</td></tr>
+        <tr><td><code>.falsy(...values)</code></td><td>Must be one of these falsy values.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== DATE ==================== -->
+    <h2 id="date">V.date()</h2>
+    <p>Returns a <code>DateSchema</code>.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const schema = V.date()
+  // ── bounds (absolute) ──────────────────────────
+  .min('2025-01-01')
+  .max('2025-12-31')
+  // ── bounds (relative to another field) ─────────
+  .greater(V.ref('startDate'))
+  .less(V.ref('endDate'))
+  // ── relative to now ────────────────────────────
+  .past()
+  .future()
+  // ── shape ──────────────────────────────────────
+  .iso()
+  .timestamp()
+  .format('YYYY-MM-DD')
+  // ── from the base schema ───────────────────────
+  .required('Date is required')
+  .label('Date');</code></pre>
+
+    <h3>Realistic example</h3>
+    <pre data-lang="js"><code>const startDate = V.date()
+  .required('Start date is required')
+  .greater(new Date())
+  .label('Start date');
+
+const endDate = V.date()
+  .required('End date is required')
+  .greater(V.ref('startDate'))
+  .label('End date');</code></pre>
+
+    <h3>Method table</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>.min(date, msg?)</code></td><td>On or after <code>date</code>. Accepts <code>Date</code>, ISO string, or <code>V.ref()</code>.</td></tr>
+        <tr><td><code>.max(date, msg?)</code></td><td>On or before <code>date</code>.</td></tr>
+        <tr><td><code>.greater(date, msg?)</code></td><td>Strictly after <code>date</code>.</td></tr>
+        <tr><td><code>.less(date, msg?)</code></td><td>Strictly before <code>date</code>.</td></tr>
+        <tr><td><code>.past(msg?)</code></td><td>In the past.</td></tr>
+        <tr><td><code>.future(msg?)</code></td><td>In the future.</td></tr>
+        <tr><td><code>.iso(msg?)</code></td><td>ISO 8601 string.</td></tr>
+        <tr><td><code>.timestamp(msg?)</code></td><td>Numeric Unix ms timestamp.</td></tr>
+        <tr><td><code>.format(fmt, msg?)</code></td><td>Match a token format: <code>YYYY</code>, <code>MM</code>, <code>DD</code>, <code>HH</code>, <code>mm</code>, <code>ss</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== ARRAY ==================== -->
+    <h2 id="array">V.array()</h2>
+    <p>Returns an <code>ArraySchema</code>.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const schema = V.array()
+  // ── item shape ─────────────────────────────────
+  .items(V.string().min(2))
+  .orderedItems([V.string(), V.number(), V.boolean()])
+  // ── count ──────────────────────────────────────
+  .min(1, 'At least one item')
+  .max(10, 'At most 10 items')
+  .length(3)                  // exact
+  // ── uniqueness ─────────────────────────────────
+  .unique()
+  // ── from the base schema ───────────────────────
+  .required('List is required')
+  .label('Tags');</code></pre>
+
+    <h3>Realistic example</h3>
+    <pre data-lang="js"><code>const tags = V.array()
+  .items(V.string().trim().min(1).max(30))
+  .unique('Tags must be unique')
+  .max(10)
+  .label('Tags');</code></pre>
+
+    <h3>Method table</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>.items(schema)</code></td><td>Every item must match <code>schema</code>.</td></tr>
+        <tr><td><code>.orderedItems([s1, s2, …])</code></td><td>Position-based validation.</td></tr>
+        <tr><td><code>.min(n, msg?)</code></td><td>Min items.</td></tr>
+        <tr><td><code>.max(n, msg?)</code></td><td>Max items.</td></tr>
+        <tr><td><code>.length(n, msg?)</code></td><td>Exact item count.</td></tr>
+        <tr><td><code>.unique(msg?)</code></td><td>No duplicates.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== OBJECT ==================== -->
+    <h2 id="object">V.object()</h2>
+    <p>Returns an <code>ObjectSchema</code>.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const schema = V.object({
+  email: V.string().required().email(),
+})
+  // ── shape ──────────────────────────────────────
+  .keys({ email: V.string().required().email() })
+  // ── unknown-key handling (pick one) ────────────
+  .unknown(true)          // allow extras (default)
+  .stripUnknown()         // drop extras silently
+  .strict()               // reject extras
+  // ── cross-field / structural rules ─────────────
+  .dependency('password', 'confirm')
+  .rename('emailAddress', 'email')
+  // ── from the base schema ───────────────────────
+  .required('Payload is required')
+  .abortEarly(false)
+  .label('Payload');</code></pre>
+
+    <h3>Realistic example</h3>
+    <pre data-lang="js"><code>const userSchema = V.object({
+  email:    V.string().required().email().label('Email'),
+  password: V.string().required().password(8).label('Password'),
+  confirm:  V.string().required()
+    .custom((v, ctx) =&gt; v === ctx.parent.password || 'Passwords do not match')
+    .label('Confirm password'),
+})
+  .abortEarly(false)
+  .strict();</code></pre>
+
+    <h3>Method table</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>.keys(shape)</code></td><td>Replace the object shape.</td></tr>
+        <tr><td><code>.unknown(true)</code></td><td>Allow extra keys (default).</td></tr>
+        <tr><td><code>.stripUnknown()</code></td><td>Drop extra keys from <code>result.value</code>.</td></tr>
+        <tr><td><code>.strict()</code></td><td>Reject extra keys.</td></tr>
+        <tr><td><code>.dependency(key, requires, msg?)</code></td><td>If <code>key</code> present, <code>requires</code> must also be present.</td></tr>
+        <tr><td><code>.rename(from, to)</code></td><td>Rename a key before validation.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== ALTERNATIVES ==================== -->
+    <h2 id="alternatives">V.alternatives()</h2>
+    <p>Returns an <code>AlternativesSchema</code>.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const schema = V.alternatives()
+  .try(
+    V.string().uuid(),
+    V.number().integer().positive(),
+    V.object({ id: V.string().required() })
+  )
+  .required('ID is required')
+  .label('ID');</code></pre>
+
+    <h3>Realistic example</h3>
+    <pre data-lang="js"><code>const userId = V.alternatives()
+  .try(
+    V.string().uuid(),
+    V.number().integer().positive()
+  )
+  .required('User ID is required')
+  .label('User ID');</code></pre>
+
+    <h3>Method table</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>.try(...schemas)</code></td><td>Value must match at least one of these schemas.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== ANY ==================== -->
+    <h2 id="any">V.any()</h2>
+    <p>Returns an <code>AnySchema</code>.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const schema = V.any()
+  // ── allow / deny lists ─────────────────────────
+  .valid('draft', 'published', 'archived')
+  .invalid('deleted')
+  // ── from the base schema ───────────────────────
+  .required('Status is required')
+  .label('Status');</code></pre>
+
+    <h3>Realistic example</h3>
+    <pre data-lang="js"><code>const status = V.any()
+  .valid('draft', 'published', 'archived')
+  .invalid('deleted')
+  .label('Status');</code></pre>
+
+    <h3>Method table</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>.valid(...values)</code></td><td>Value must be one of these.</td></tr>
+        <tr><td><code>.invalid(...values)</code></td><td>Value must not be one of these.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== REF ==================== -->
+    <h2 id="ref">V.ref()</h2>
+    <p>Returns a <code>Ref</code> that resolves a path inside the current object.</p>
+    <pre data-lang="js"><code>V.ref('password', { context: true, map: (v) =&gt; v.trim() })</code></pre>
+
+    <!-- ==================== RULE HELPERS ==================== -->
+    <h2 id="rules">V.rule / V.rules / V.ruleAsync / V.rulesAsync</h2>
+    <p>Convert a schema into framework-agnostic rule functions.</p>
+    <pre data-lang="js"><code>// Chaining
+const syncRule       = V.rule(V.string().required().email());
+const syncRuleArray  = V.rules(V.string().required().email());
+const asyncRule      = V.ruleAsync(V.string().required().email());
+const asyncRuleArray = V.rulesAsync(V.string().required().email());</code></pre>
+    <table>
+      <thead><tr><th>Call</th><th>Returns</th></tr></thead>
+      <tbody>
+        <tr><td><code>V.rule(schema)</code></td><td><code>(val) =&gt; true | string</code></td></tr>
+        <tr><td><code>V.rules(schema)</code></td><td><code>[(val) =&gt; true | string]</code></td></tr>
+        <tr><td><code>V.ruleAsync(schema)</code></td><td><code>async (val) =&gt; true | string</code></td></tr>
+        <tr><td><code>V.rulesAsync(schema)</code></td><td><code>[async (val) =&gt; true | string]</code></td></tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== ASSERT ==================== -->
+    <h2 id="assert">V.assert / V.assertAsync</h2>
+    <p>Throw on invalid, return <code>value</code> on success.</p>
+    <pre data-lang="js"><code>// Chaining
+const value = V.assert(V.string().required().email(), 'test@example.com');
+// value === 'test@example.com'
+
+const asyncValue = await V.assertAsync(
+  V.string().required().email().external(async () =&gt; true),
+  'test@example.com'
+);</code></pre>
+
+    <!-- ==================== CLASSES ==================== -->
+    <h2 id="classes">Classes (for <code>instanceof</code>)</h2>
+    <pre data-lang="js"><code>V.string() instanceof V.StringSchema;       // true
+V.number() instanceof V.NumberSchema;       // true
+V.object() instanceof V.ObjectSchema;       // true
+V.ref('x') instanceof V.Ref;                // true</code></pre>
+    <table>
+      <thead><tr><th>Class</th><th>Produced by</th></tr></thead>
+      <tbody>
+        <tr><td><code>V.Schema</code></td><td>Base class of every schema.</td></tr>
+        <tr><td><code>V.StringSchema</code></td><td><code>V.string()</code></td></tr>
+        <tr><td><code>V.NumberSchema</code></td><td><code>V.number()</code></td></tr>
+        <tr><td><code>V.BooleanSchema</code></td><td><code>V.boolean()</code></td></tr>
+        <tr><td><code>V.DateSchema</code></td><td><code>V.date()</code></td></tr>
+        <tr><td><code>V.ArraySchema</code></td><td><code>V.array()</code></td></tr>
+        <tr><td><code>V.ObjectSchema</code></td><td><code>V.object()</code></td></tr>
+        <tr><td><code>V.AlternativesSchema</code></td><td><code>V.alternatives()</code></td></tr>
+        <tr><td><code>V.AnySchema</code></td><td><code>V.any()</code></td></tr>
+        <tr><td><code>V.Ref</code></td><td><code>V.ref()</code></td></tr>
+      </tbody>
+    </table>
+
+  </main>
+
+  <aside class="toc">
+    <h4>On this page</h4>
+    <ul>
+      <li><a href="#string">V.string()</a></li>
+      <li><a href="#number">V.number()</a></li>
+      <li><a href="#boolean">V.boolean()</a></li>
+      <li><a href="#date">V.date()</a></li>
+      <li><a href="#array">V.array()</a></li>
+      <li><a href="#object">V.object()</a></li>
+      <li><a href="#alternatives">V.alternatives()</a></li>
+      <li><a href="#any">V.any()</a></li>
+      <li><a href="#ref">V.ref()</a></li>
+      <li><a href="#rules">Rule helpers</a></li>
+      <li><a href="#assert">Assert helpers</a></li>
+      <li><a href="#classes">Classes</a></li>
+    </ul>
+  </aside>
+
+</div>
+
+<footer>
+  <p>Valcore · ISC © <span id="copyright-year"></span> Addo Constant · <a href="https://github.com/addocodes/valcore">GitHub</a></p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

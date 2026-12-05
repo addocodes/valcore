@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Framework adapters — Valcore</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="logo">
+    <span class="logo-mark">V</span>
+    <span>Valcore</span>
+    <span class="version">v1.0.0</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="presets.html">Presets</a>
+    <a href="frameworks.html" class="active">Frameworks</a>
+    <a href="https://github.com/addocodes/valcore" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h4>Overview</h4>
+    <ul>
+      <li><a href="#why">Why adapters</a></li>
+      <li><a href="#common-api">Common API</a></li>
+      <li><a href="#autodetect">Autodetect</a></li>
+    </ul>
+    <h4>Per framework</h4>
+    <ul>
+      <li><a href="#quasar">Quasar</a></li>
+      <li><a href="#vue">Vue 3</a></li>
+      <li><a href="#react">React</a></li>
+      <li><a href="#svelte">Svelte</a></li>
+      <li><a href="#solid">Solid</a></li>
+      <li><a href="#angular">Angular</a></li>
+      <li><a href="#alpine">Alpine.js</a></li>
+      <li><a href="#vanilla">Vanilla HTML</a></li>
+      <li><a href="#agnostic">Framework-agnostic</a></li>
+    </ul>
+    <h4>Backend</h4>
+    <ul>
+      <li><a href="#express">Express</a></li>
+      <li><a href="#nestjs">NestJS</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+
+    <h1>Framework adapters</h1>
+    <p class="subtitle">First-class integration for every major JavaScript framework — no extra packages, no extra wiring.</p>
+
+    <h2 id="why">Why adapters?</h2>
+    <p>Different frameworks expect different shapes. Instead of remembering the quirks, Valcore exposes a single adapter per framework that returns exactly what your framework wants.</p>
+    <table>
+      <thead><tr><th>Framework</th><th>Expects</th><th>Returns</th></tr></thead>
+      <tbody>
+        <tr><td>Quasar / Vuetify</td><td>Array of <code>(val) =&gt; true | string</code></td><td><code>rules</code> array</td></tr>
+        <tr><td>Vue 3</td><td>Reactive refs</td><td>Computed <code>error</code>, <code>errors</code>, <code>valid</code></td></tr>
+        <tr><td>React</td><td>Handlers + input props</td><td><code>onChange</code>, <code>onBlur</code>, <code>inputProps</code>, <code>errorProps</code></td></tr>
+        <tr><td>Svelte</td><td>Writable store</td><td><code>{ subscribe, set, update }</code></td></tr>
+        <tr><td>Solid</td><td>Signal pair</td><td>Reactive accessors</td></tr>
+        <tr><td>Angular</td><td><code>ValidatorFn</code></td><td>Ready-to-pass validators</td></tr>
+        <tr><td>Alpine.js</td><td><code>x-data</code> object</td><td><code>xData()</code></td></tr>
+        <tr><td>Vanilla HTML</td><td>Element binding</td><td>Attaches listeners + ARIA</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="common-api">Common API</h2>
+    <p>Every adapter exposes at least:</p>
+    <table>
+      <thead><tr><th>Property / method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>error</code></td><td>First error string, or <code>null</code>.</td></tr>
+        <tr><td><code>errors</code></td><td>Full errors array.</td></tr>
+        <tr><td><code>valid</code></td><td>Boolean.</td></tr>
+        <tr><td><code>validate(value)</code></td><td>Sync re-validation.</td></tr>
+        <tr><td><code>validateAsync(value)</code></td><td>Async re-validation.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout callout-info">
+      <strong>Async-safe</strong>
+      <p>Every adapter tolerates schemas with async rules. Sync accessors skip the async rule; <code>validateAsync</code> and <code>onChange</code> (when awaited) resolve it correctly.</p>
+    </div>
+
+    <h2 id="autodetect">Autodetect</h2>
+    <pre data-lang="js"><code>const field = V.adapter(schema, valueOrRefOrSignal);
+
+// Force a specific framework
+V.adapter(schema, value, { framework: 'react' });
+
+// Or check directly
+V.detectFramework(); // 'vue' | 'react' | 'svelte' | 'solid' | 'angular' | 'alpine' | 'vanilla'</code></pre>
+
+    <h2 id="quasar">Quasar</h2>
+    <p>Quasar expects <code>:rules="[(val) =&gt; true | string]"</code>. Valcore returns exactly that via <code>V.rules()</code> or <code>V.forVue().rules</code>.</p>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const emailSchema = presets.email
+  .required('Email is required')
+  .email('Invalid email')
+  .label('Email');
+
+const emailField = V.forVue(emailSchema, emailRef, {
+  label: 'Email',
+  vue: { computed },
+});
+
+// emailField.rules   → [(val) =&gt; true | string]
+// emailField.error   → computed string | null
+// emailField.valid   → computed boolean</code></pre>
+
+    <h3>Template</h3>
+    <pre data-lang="vue"><code>&lt;template&gt;
+  &lt;q-input
+    v-model="email"
+    :rules="emailField.rules"
+    :error="!emailField.valid"
+    :error-message="emailField.error"
+    lazy-rules
+  /&gt;
+&lt;/template&gt;
+
+&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import V, { presets } from 'valcore';
+
+const email = ref('');
+const emailField = V.forVue(presets.email, email, {
+  label: 'Email',
+  vue: { computed },
+});
+&lt;/script&gt;</code></pre>
+
+    <h2 id="vue">Vue 3</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="vue"><code>&lt;template&gt;
+  &lt;input v-model="email" /&gt;
+  &lt;span v-if="field.error"&gt;{{ field.error }}&lt;/span&gt;
+&lt;/template&gt;
+
+&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import V, { presets } from 'valcore';
+
+const email = ref('');
+const field = V.forVue(
+  presets.email.required().email().label('Email'),
+  email,
+  { vue: { computed } }
+);
+&lt;/script&gt;</code></pre>
+
+    <h2 id="react">React</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="jsx"><code>import { useState } from 'react';
+import V, { presets } from 'valcore';
+
+function EmailInput() {
+  const [email, setEmail] = useState('');
+  const field = V.forReact(
+    presets.email.required().email().label('Email'),
+    email,
+    { onChange: setEmail, label: 'Email' }
+  );
+  return (
+    &lt;&gt;
+      &lt;input
+        type="email"
+        value={email}
+        {...field.inputProps}
+        onChange={field.onChange}
+        onBlur={field.onBlur}
+      /&gt;
+      {field.error &amp;&amp; &lt;span {...field.errorProps}&gt;{field.error}&lt;/span&gt;}
+    &lt;/&gt;
+  );
+}</code></pre>
+
+    <h2 id="svelte">Svelte</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="svelte"><code>&lt;script&gt;
+  import V, { presets } from 'valcore';
+  const email = V.forSvelte(
+    presets.email.required().email().label('Email'),
+    { value: '' }
+  );
+&lt;/script&gt;
+
+&lt;input
+  type="email"
+  on:input={(e) =&gt; email.set(e.target.value)}
+  aria-invalid={!$email.valid}
+  aria-describedby="email-error"
+/&gt;
+{#if $email.error}
+  &lt;span id="email-error" role="alert"&gt;{$email.error}&lt;/span&gt;
+{/if}</code></pre>
+
+    <h2 id="solid">Solid</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="jsx"><code>import { createSignal } from 'solid-js';
+import V, { presets } from 'valcore';
+
+function EmailInput() {
+  const signal = createSignal('');
+  const field = V.forSolid(
+    presets.email.required().email().label('Email'),
+    signal
+  );
+  return (
+    &lt;&gt;
+      &lt;input
+        value={field.value}
+        onInput={(e) =&gt; field.set(e.currentTarget.value)}
+        {...field.inputProps()}
+      /&gt;
+      &lt;Show when={field.error}&gt;
+        &lt;span {...field.errorProps()}&gt;{field.error}&lt;/span&gt;
+      &lt;/Show&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+
+    <h2 id="angular">Angular</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="ts"><code>import { FormControl, FormGroup } from '@angular/forms';
+import V, { presets } from 'valcore';
+
+@Component({
+  template: `
+    &lt;form [formGroup]="form"&gt;
+      &lt;input formControlName="email" /&gt;
+      &lt;span *ngIf="form.get('email').errors?.valcore"&gt;
+        {{ form.get('email').errors.valcore.error }}
+      &lt;/span&gt;
+    &lt;/form&gt;
+  `,
+})
+export class EmailComponent {
+  email = new FormControl('', [
+    V.forAngular(presets.email.required().email().label('Email')).validatorFn(),
+  ]);
+  form = new FormGroup({ email: this.email });
+}</code></pre>
+
+    <h2 id="alpine">Alpine.js</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="html"><code>&lt;script src="https://unpkg.com/alpinejs" defer&gt;&lt;/script&gt;
+&lt;script type="module"&gt;
+  import V, { presets } from 'valcore';
+  window.valcore = V;
+  window.emailSchema = presets.email.required().email().label('Email');
+&lt;/script&gt;
+
+&lt;div x-data="{ ...valcore.forAlpine(emailSchema).xData('') }" x-init="init()"&gt;
+  &lt;input
+    type="email"
+    x-model="value"
+    x-on:blur="validate()"
+    :aria-invalid="!valid"
+    aria-describedby="email-error"
+  /&gt;
+  &lt;span id="email-error" x-text="error" role="alert"&gt;&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+
+    <h2 id="vanilla">Vanilla HTML</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="html"><code>&lt;input id="email" type="email" /&gt;
+&lt;script type="module"&gt;
+  import V, { presets } from 'valcore';
+  const input = document.getElementById('email');
+  V.forVanilla(presets.email.required().email().label('Email'), input);
+&lt;/script&gt;</code></pre>
+    <p>The adapter sets <code>aria-invalid</code>, <code>aria-describedby</code>, and creates/updates an error <code>&lt;span id="email-error" role="alert"&gt;</code> right after the input.</p>
+
+    <h2 id="agnostic">Framework-agnostic</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const field = V.bind(
+  presets.email.required().email().label('Email'),
+  { value: 'test@example.com', label: 'Email' }
+);
+
+field.validate('other');
+field.validateAsync('other').then((r) =&gt; { /* … */ });
+field.error;
+field.errors;
+field.valid;
+field.inputProps;
+field.errorProps;</code></pre>
+
+    <h2 id="express">Express</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="js"><code>const { V, presets } = require('valcore');
+
+const createUserSchema = V.object({
+  email:    presets.email,
+  password: presets.password,
+  fullName: presets.fullName,
+  age:      presets.age,
+}).strict();
+
+function validateBody(schema) {
+  return async (req, res, next) =&gt; {
+    const result = await schema.validateAsync(req.body, { context: { req } });
+    if (!result.valid) return res.status(422).json({ errors: result.errors });
+    req.validated = result.value;
+    next();
+  };
+}
+
+router.post('/users', validateBody(createUserSchema), createUser);</code></pre>
+
+    <h2 id="nestjs">NestJS</h2>
+
+    <h3>Full chaining example</h3>
+    <pre data-lang="ts"><code>import { PipeTransform, Injectable, BadRequestException } from '@nestjs/common';
+import { V, presets } from 'valcore';
+
+const createUserSchema = V.object({
+  email:    presets.email,
+  password: presets.password,
+  fullName: presets.fullName,
+  age:      presets.age,
+}).strict();
+
+@Injectable()
+export class SchemaValidationPipe implements PipeTransform {
+  constructor(private readonly schema: any) {}
+  async transform(value: any) {
+    const result = await this.schema.validateAsync(value);
+    if (!result.valid) throw new BadRequestException({ errors: result.errors });
+    return result.value;
+  }
+}</code></pre>
+
+  </main>
+
+  <aside class="toc">
+    <h4>On this page</h4>
+    <ul>
+      <li><a href="#why">Why adapters</a></li>
+      <li><a href="#common-api">Common API</a></li>
+      <li><a href="#autodetect">Autodetect</a></li>
+      <li><a href="#quasar">Quasar</a></li>
+      <li><a href="#vue">Vue 3</a></li>
+      <li><a href="#react">React</a></li>
+      <li><a href="#svelte">Svelte</a></li>
+      <li><a href="#solid">Solid</a></li>
+      <li><a href="#angular">Angular</a></li>
+      <li><a href="#alpine">Alpine.js</a></li>
+      <li><a href="#vanilla">Vanilla HTML</a></li>
+      <li><a href="#agnostic">Framework-agnostic</a></li>
+      <li><a href="#express">Express</a></li>
+      <li><a href="#nestjs">NestJS</a></li>
+    </ul>
+  </aside>
+
+</div>
+
+<footer>
+  <p>Valcore · ISC © <span id="copyright-year"></span> Addo Constant · <a href="https://github.com/addocodes/valcore">GitHub</a></p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!--For a browser smoke test (open in a browser and check the console):-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>UMD smoke test</title>
+  <script src="../build/validator.umd.js"></script>
+</head>
+<body>
+<h1>UMD smoke test — check the console</h1>
+<p>Open DevTools. Every line should log "PASS" or the check value.</p>
+<script>
+  const checks = [];
+
+  function check(name, cond) {
+    checks.push({ name, ok: !!cond });
+    console.log((cond ? 'PASS' : 'FAIL') + ': ' + name);
+  }
+
+  check('window.V exists', typeof window.V === 'object');
+  check('V.string is function', typeof V.string === 'function');
+  check('V.number is function', typeof V.number === 'function');
+  check('V.object is function', typeof V.object === 'function');
+
+  const s = V.string().required().min(2).email();
+  const r = s.validate('test@example.com');
+  check('valid result.valid', r.valid === true);
+  check('valid result.error is null', r.error === null);
+  check('valid result.value preserved', r.value === 'test@example.com');
+
+  check('invalid email fails', V.string().email().validate('nope').valid === false);
+  check('number min', V.number().min(0).validate(-1).valid === false);
+  check('words multi-word', V.string().words(2).validate('John Doe').valid === true);
+  check('words too few', V.string().words(2).validate('John').valid === false);
+
+  const obj = V.object({
+    email: V.string().required().email(),
+    age: V.number().required().min(18),
+  });
+  check('object valid', obj.validate({ email: 'a@b.co', age: 25 }).valid === true);
+  check('object invalid', obj.validate({ email: 'bad', age: 10 }).valid === false);
+
+  check('cross-field ref', V.object({
+    a: V.number().required(),
+    b: V.number().required().greaterRef('a'),
+  }).validate({ a: 1, b: 5 }).valid === true);
+
+  check('rule helper', V.rule(V.string().required())('ok') === true);
+
+  check('V.Ref exposed', typeof V.Ref === 'function');
+  check('V.StringSchema exposed', typeof V.StringSchema === 'function');
+  check('V.rule exposed', typeof V.rule === 'function');
+
+  const failed = checks.filter(c => !c.ok);
+  console.log(`\n${checks.length - failed.length}/${checks.length} passed`);
+  if (failed.length) console.error('FAILED:', failed.map(c => c.name));
+</script>
+</body>
+</html>

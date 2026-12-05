@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide — Valcore</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="logo">
+    <span class="logo-mark">V</span>
+    <span>Valcore</span>
+    <span class="version">v1.0.0</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="guide.html" class="active">Guide</a>
+    <a href="api.html">API</a>
+    <a href="presets.html">Presets</a>
+    <a href="frameworks.html">Frameworks</a>
+    <a href="https://github.com/addocodes/valcore" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h4>Getting started</h4>
+    <ul>
+      <li><a href="#installation">Installation</a></li>
+      <li><a href="#import-styles">Import styles</a></li>
+      <li><a href="#quick-start">Quick start</a></li>
+      <li><a href="#result-shape">Result shape</a></li>
+    </ul>
+    <h4>Core concepts</h4>
+    <ul>
+      <li><a href="#chainables">Common chainables</a></li>
+      <li><a href="#cross-field">Cross-field references</a></li>
+      <li><a href="#conditional">Conditional validation</a></li>
+      <li><a href="#multi-word">Multi-word strings</a></li>
+      <li><a href="#async">Async & external</a></li>
+      <li><a href="#defaults">Defaults & failover</a></li>
+    </ul>
+    <h4>Going further</h4>
+    <ul>
+      <li><a href="#best-practices">Best practices</a></li>
+      <li><a href="#recipes">Recipes</a></li>
+      <li><a href="#backend">Backend usage</a></li>
+      <li><a href="#typescript">TypeScript</a></li>
+    </ul>
+    <h4>Reference</h4>
+    <ul>
+      <li><a href="api.html">API reference</a></li>
+      <li><a href="presets.html">Presets</a></li>
+      <li><a href="frameworks.html">Framework adapters</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+
+    <h1>Guide</h1>
+    <p class="subtitle">Everything you need to build with Valcore — from a single field to a full backend pipeline.</p>
+
+    <div class="search-box">
+      <input id="docs-search" type="search" placeholder="Search the guide…" autocomplete="off">
+    </div>
+
+    <h2 id="installation">Installation</h2>
+    <pre data-lang="bash"><code>npm install valcore</code></pre>
+    <p>Framework packages are <strong>optional peer dependencies</strong> — you only install what you use.</p>
+    <pre data-lang="bash"><code>npm install valcore vue           # Vue 3 / Quasar / Vuetify
+npm install valcore react         # React 17+ / Next.js
+npm install valcore svelte        # Svelte 3+ / SvelteKit
+npm install valcore solid-js      # Solid
+npm install valcore @angular/core # Angular 14+
+npm install valcore alpinejs      # Alpine.js 3+</code></pre>
+
+    <h2 id="import-styles">Import styles</h2>
+    <pre data-lang="js"><code>// ESM
+import V from 'valcore';
+import { V, presets } from 'valcore';
+import { presets } from 'valcore/presets';</code></pre>
+    <pre data-lang="cjs"><code>// CommonJS
+const V = require('valcore');
+const { V, presets } = require('valcore');</code></pre>
+    <pre data-lang="html"><code>&lt;!-- Browser UMD — exposes window.V --&gt;
+&lt;script src="https://unpkg.com/valcore/build/validator.umd.js"&gt;&lt;/script&gt;</code></pre>
+    <pre data-lang="html"><code>&lt;!-- Browser ESM --&gt;
+&lt;script type="module"&gt;
+  import V from 'https://unpkg.com/valcore/src/index.js';
+&lt;/script&gt;</code></pre>
+
+    <h2 id="quick-start">Quick start</h2>
+    <pre data-lang="js"><code>import V from 'valcore';
+
+const emailSchema = V.string()
+  .required('Email is required')
+  .email('Please enter a valid email')
+  .label('Email');
+
+const result = emailSchema.validate('test@example.com');
+// { valid: true, error: null, errors: [], value: 'test@example.com' }</code></pre>
+
+    <h2 id="result-shape">Result shape</h2>
+    <p>Every validation returns the same predictable object:</p>
+    <table>
+      <thead>
+        <tr><th>Key</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>valid</code></td><td>boolean</td><td>Whether the value passed every rule.</td></tr>
+        <tr><td><code>error</code></td><td>string | null</td><td>First error message, or <code>null</code> when valid.</td></tr>
+        <tr><td><code>errors</code></td><td>string[]</td><td>All error messages (respects <code>abortEarly</code>).</td></tr>
+        <tr><td><code>value</code></td><td>any</td><td>The transformed / defaulted value.</td></tr>
+        <tr><td><code>failedOver</code></td><td>boolean?</td><td>Only set when a <code>.failover()</code> value was substituted.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="chainables">Common chainables</h2>
+
+    <h3>Chaining example</h3>
+    <p>Every chaining method can be combined in any order. The example below uses the full set of universal chainables:</p>
+    <pre data-lang="js"><code>const schema = V.string()
+  // required-ness
+  .required('Email is required')
+  .allowEmptyString()
+  .allowNull()
+  // default & fallback
+  .default('anonymous@example.com')
+  .failover('invalid@example.com')
+  // transform
+  .transform((v) =&gt; typeof v === 'string' ? v.trim() : v)
+  // conditional rules
+  .when('role', {
+    is: 'admin',
+    then: (s) =&gt; s.valid('admin@example.com'),
+    otherwise: (s) =&gt; s,
+  })
+  // custom + async rules
+  .custom((v) =&gt; v !== 'banned@example.com' || 'That email is banned')
+  .external(async (v) =&gt; !(await isEmailTaken(v)))
+  // metadata
+  .label('Email')
+  .errorCode('EMAIL_INVALID')
+  // error collection
+  .abortEarly(false);
+
+// Sync
+const result = schema.validate('  test@example.com  ');
+// { valid: true, error: null, errors: [], value: 'test@example.com' }
+
+// Async (needed because .external is present)
+const resultAsync = await schema.validateAsync('  test@example.com  ');
+// same shape
+
+// Shorthand
+schema.isValid('test@example.com');         // true
+await schema.isValidAsync('test@example.com'); // true</code></pre>
+
+    <h3>Method table</h3>
+    <p>Every schema inherits these methods.</p>
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>.required(msg?)</code></td><td>Field must be present and non-empty.</td></tr>
+        <tr><td><code>.optional()</code></td><td>Field may be missing or empty.</td></tr>
+        <tr><td><code>.default(value | fn)</code></td><td>Value applied when the field is missing.</td></tr>
+        <tr><td><code>.failover(value)</code></td><td>Substitute this value on validation failure.</td></tr>
+        <tr><td><code>.label(name)</code></td><td>Human-readable name used in error messages.</td></tr>
+        <tr><td><code>.allowNull()</code></td><td>Treat <code>null</code> as valid.</td></tr>
+        <tr><td><code>.allowEmptyString()</code></td><td>Treat <code>''</code> as valid even when required.</td></tr>
+        <tr><td><code>.abortEarly(false)</code></td><td>Collect all errors instead of stopping at the first.</td></tr>
+        <tr><td><code>.errorCode(code)</code></td><td>Tag the schema for custom error mapping.</td></tr>
+        <tr><td><code>.custom(fn, msg?)</code></td><td>Custom rule. <code>fn(value, ctx)</code> returns <code>true</code>, <code>false</code>, a string, or a Promise.</td></tr>
+        <tr><td><code>.external(fn)</code></td><td>Async-only rule. Runs after all other rules pass.</td></tr>
+        <tr><td><code>.transform(fn)</code></td><td>Transform the value before validation.</td></tr>
+        <tr><td><code>.when(ref, opts)</code></td><td>Conditional rules.</td></tr>
+        <tr><td><code>.validate(value, ctx?)</code></td><td>Run sync validation.</td></tr>
+        <tr><td><code>.validateAsync(value, ctx?)</code></td><td>Run async validation.</td></tr>
+        <tr><td><code>.isValid(value)</code></td><td>Boolean shortcut.</td></tr>
+        <tr><td><code>.isValidAsync(value)</code></td><td>Async boolean shortcut.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="cross-field">Cross-field references</h2>
+    <p>Use <code>V.ref('path')</code> to compare fields inside the same object.</p>
+    <pre data-lang="js"><code>const schema = V.object({
+  password: V.string().required().min(8),
+  confirm:  V.string().required()
+    .custom((v, ctx) =&gt; v === ctx.parent.password || 'Passwords do not match'),
+  startDate: V.date().required(),
+  endDate:   V.date().required().greater(V.ref('startDate')),
+});</code></pre>
+    <table>
+      <thead>
+        <tr><th>Option</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>{ context: true }</code></td><td>Resolve from <code>ctx.context</code> instead of <code>ctx.parent</code>.</td></tr>
+        <tr><td><code>{ map: (v) =&gt; … }</code></td><td>Transform the resolved value.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="conditional">Conditional validation (<code>when</code>)</h2>
+    <pre data-lang="js"><code>const schema = V.object({
+  type:  V.string().required().valid('personal', 'company'),
+  taxId: V.string().when('type', {
+    is: 'company',
+    then:   (s) =&gt; s.required().min(5),
+    otherwise: (s) =&gt; s.optional(),
+  }),
+});</code></pre>
+    <table>
+      <thead>
+        <tr><th>Option</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>is</code></td><td>Match this exact value.</td></tr>
+        <tr><td><code>not</code></td><td>Match any value except this one.</td></tr>
+        <tr><td><code>then(schema)</code></td><td>Schema applied when matched.</td></tr>
+        <tr><td><code>otherwise(schema)</code></td><td>Schema applied when not matched.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="multi-word">Multi-word strings (full names)</h2>
+    <pre data-lang="js"><code>const fullName = V.string()
+  .required('Full name is required')
+  .words({ min: 2, max: 4 })
+  .min(2)                                // PER-WORD minimum
+  .max(30)                               // PER-WORD maximum
+  .wordPattern(/^[A-Za-z][A-Za-z'-]*$/, 'Names may only contain letters, hyphens, apostrophes')
+  .label('Full name');
+
+fullName.validate('John Doe');                    // ✅
+fullName.validate('John Michael van der Doe');    // ✅
+fullName.validate('John');                        // ❌ at least 2 words
+fullName.validate('J Doe');                       // ❌ first word too short
+fullName.validate('John 123');                    // ❌ invalid characters</code></pre>
+    <div class="callout callout-info">
+      <strong>Per-word vs. whole-string</strong>
+      <p>
+        When <code>.words()</code> is active, <code>.min()</code> and <code>.max()</code> apply <strong>per word</strong>.
+        Use <code>.strMin()</code> and <code>.strMax()</code> for whole-string limits.
+      </p>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Call</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>.words()</code></td><td>At least 1 word.</td></tr>
+        <tr><td><code>.words(3)</code></td><td>Exactly 3 words.</td></tr>
+        <tr><td><code>.words({ min: 2 })</code></td><td>At least 2 words.</td></tr>
+        <tr><td><code>.words({ min: 2, max: 4 })</code></td><td>Between 2 and 4 words.</td></tr>
+        <tr><td><code>.splitBy(regex)</code></td><td>Custom delimiter.</td></tr>
+        <tr><td><code>.wordPattern(regex, msg?)</code></td><td>Each word must match the regex.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="async">Async &amp; external validation</h2>
+    <pre data-lang="js"><code>const emailSchema = V.string()
+  .required()
+  .email()
+  .external(async (value) =&gt; {
+    const exists = await checkEmailExists(value);
+    return !exists;
+  });
+
+await emailSchema.validateAsync('taken@example.com');
+// { valid: false, error: 'This field failed external validation', ... }</code></pre>
+    <ul>
+      <li><code>.custom(asyncFn)</code> runs inline during normal rule evaluation.</li>
+      <li><code>.external(asyncFn)</code> runs <strong>after</strong> every other rule passes — perfect for expensive API checks.</li>
+      <li>Sync <code>.validate()</code> throws if an async rule is present. Use <code>.validateAsync()</code> when in doubt.</li>
+    </ul>
+
+    <h2 id="defaults">Defaults &amp; failover</h2>
+    <pre data-lang="js"><code>// Value applied when the field is missing
+V.string().default('Anonymous')
+
+// Value applied when the field is present but invalid
+V.number().min(100).failover(0)
+
+// Dynamic default
+V.string().default(() =&gt; String(Date.now()))</code></pre>
+
+    <h2 id="best-practices">Best practices</h2>
+
+    <h3>Reuse schemas</h3>
+    <pre data-lang="js"><code>import V from 'valcore';
+
+export const emailSchema = V.string().required().email().label('Email');
+export const passwordSchema = V.string().required().password(8).label('Password');
+
+export const createUserSchema = V.object({
+  email: emailSchema,
+  password: passwordSchema,
+});</code></pre>
+
+    <h3>Presets first, extend if needed</h3>
+    <pre data-lang="js"><code>import { presets } from 'valcore';
+
+const signup = presets.registerForm({
+  password: V.string().required().min(6).label('Password'),  // relax min
+  terms:    V.boolean().truthy(true).label('Terms'),          // custom message
+});</code></pre>
+
+    <h3>Use <code>.label()</code> for human-friendly messages</h3>
+    <pre data-lang="js"><code>V.string().required().label('Email'); // → "Email is required"</code></pre>
+
+    <h3>Collect all errors</h3>
+    <pre data-lang="js"><code>V.object({ /* ... */ }).abortEarly(false).validate(input);</code></pre>
+
+    <h2 id="recipes">Recipes</h2>
+
+    <h3>Registration form (from preset)</h3>
+    <pre data-lang="js"><code>const registerSchema = presets.registerForm();</code></pre>
+
+    <h3>Registration form (manual)</h3>
+    <pre data-lang="js"><code>const registerSchema = V.object({
+  fullName: V.string().required().words({ min: 2, max: 4 }).min(2).max(30).label('Full name'),
+  email:    V.string().required().email().label('Email'),
+  password: V.string().required().password(8).label('Password'),
+  confirm:  V.string().required()
+    .custom((v, ctx) =&gt; v === ctx.parent.password || 'Passwords do not match')
+    .label('Confirm password'),
+  age:      V.number().required().integer().min(18).label('Age'),
+  terms:    V.boolean().truthy(true, 'true').label('Terms'),
+}).abortEarly(false);</code></pre>
+
+    <h3>Environment variables</h3>
+    <pre data-lang="js"><code>const envSchema = V.object({
+  NODE_ENV:     V.string().required().valid('development', 'staging', 'production'),
+  PORT:         V.number().required().port(),
+  DATABASE_URL: V.string().required().uri({ scheme: ['postgres', 'postgresql'] }),
+  JWT_SECRET:   V.string().required().min(32),
+}).strict();</code></pre>
+
+    <h3>Pagination</h3>
+    <pre data-lang="js"><code>const paginationSchema = V.object({
+  page:  V.number().integer().min(1).default(1),
+  limit: V.number().integer().min(1).max(100).default(20),
+  sort:  V.string().valid('asc', 'desc').default('asc'),
+});</code></pre>
+
+    <h2 id="backend">Backend usage</h2>
+
+    <h3>Express middleware</h3>
+    <pre data-lang="js"><code>const { V } = require('valcore');
+
+function validateBody(schema) {
+  return async (req, res, next) =&gt; {
+    const result = await schema.validateAsync(req.body, { context: { req } });
+    if (!result.valid) return res.status(422).json({ errors: result.errors });
+    req.validated = result.value;
+    next();
+  };
+}
+
+const createUserSchema = V.object({
+  email:    V.string().required().email().label('Email'),
+  password: V.string().required().password(8).label('Password'),
+  fullName: V.string().required().words({ min: 2, max: 4 }).min(2).max(30).label('Full name'),
+  age:      V.number().required().integer().min(18).label('Age'),
+}).strict();
+
+router.post('/users', validateBody(createUserSchema), createUser);</code></pre>
+
+    <h3>NestJS pipe</h3>
+    <pre data-lang="ts"><code>import { PipeTransform, Injectable, BadRequestException } from '@nestjs/common';
+import { V } from 'valcore';
+
+@Injectable()
+export class SchemaValidationPipe implements PipeTransform {
+  constructor(private readonly schema: any) {}
+  async transform(value: any) {
+    const result = await this.schema.validateAsync(value);
+    if (!result.valid) throw new BadRequestException({ errors: result.errors });
+    return result.value;
+  }
+}</code></pre>
+
+    <h2 id="typescript">TypeScript</h2>
+    <pre data-lang="ts"><code>import V, { presets, ValidationResult } from 'valcore';
+
+const schema = V.object({ email: V.string().required().email() });
+const result: ValidationResult = schema.validate({ email: 'test@example.com' });
+
+const loginSchema = presets.loginForm();
+const loginResult = await loginSchema.validateAsync({ email: 'x', password: 'y' });</code></pre>
+
+  </main>
+
+  <aside class="toc">
+    <h4>On this page</h4>
+    <ul>
+      <li><a href="#installation">Installation</a></li>
+      <li><a href="#import-styles">Import styles</a></li>
+      <li><a href="#quick-start">Quick start</a></li>
+      <li><a href="#result-shape">Result shape</a></li>
+      <li><a href="#chainables">Common chainables</a></li>
+      <li><a href="#cross-field">Cross-field references</a></li>
+      <li><a href="#conditional">Conditional validation</a></li>
+      <li><a href="#multi-word">Multi-word strings</a></li>
+      <li><a href="#async">Async &amp; external</a></li>
+      <li><a href="#defaults">Defaults &amp; failover</a></li>
+      <li><a href="#best-practices">Best practices</a></li>
+      <li><a href="#recipes">Recipes</a></li>
+      <li><a href="#backend">Backend usage</a></li>
+      <li><a href="#typescript">TypeScript</a></li>
+    </ul>
+  </aside>
+
+</div>
+
+<footer>
+  <p>Valcore · ISC © <span id="copyright-year"></span> Addo Constant · <a href="https://github.com/addocodes/valcore">GitHub</a></p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
