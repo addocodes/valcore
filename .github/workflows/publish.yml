@@ -1,22 +1,36 @@
-name: Publish to npm
+name: Stage npm Release
+
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
 
 permissions:
-  id-token: write
+  id-token: write   # Required for OIDC trusted publishing
   contents: read
 
 jobs:
-  publish:
+  stage:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      # Staged publishing requires npm CLI >= 11.15.0.
+      - name: Ensure npm CLI >= 11.15.0
+        run: |
+          npm install -g 'npm@^11.15.0'
+          npm --version
+
       - run: npm ci
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm run build
+
+      # Submit the package to npm's staging area. It is NOT public yet.
+      # No NODE_AUTH_TOKEN — OIDC handles authentication.
+      - name: Stage the package for approval
+        run: npm stage publish
