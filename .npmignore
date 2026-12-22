@@ -1,0 +1,8 @@
+test/
+docs/
+scripts/
+.github/
+.gitignore
+.npmignore
+*.tgz
+tsconfig.json

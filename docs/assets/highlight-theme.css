@@ -1,0 +1,187 @@
+/* ==========================================================================
+   Syntax theme for highlight.js — GitHub Dark family
+   Recolour by overriding the --hl-* variables. Selectors use :where(), which
+   has zero specificity, so your own .tok-* rules still win.
+   ========================================================================== */
+:root {
+  /* Background & base text */
+  --hl-bg: #0d1117;
+  --hl-text: #e6edf3;
+  --hl-selection: rgba(56, 139, 253, 0.4);
+
+  /* Comments & punctuation */
+  --hl-comment: #8b949e;
+  --hl-doctag: #8b949e;
+  --hl-note: #f2cc60;
+  --hl-punct: #9fadbd;
+  --hl-meta: #8b949e;
+
+  /* Keywords & operators */
+  --hl-keyword: #ff7b72;
+  --hl-atrule: #ff7b72;
+  --hl-operator: #89ddff;
+
+  /* Functions & names */
+  --hl-function: #d2a8ff;
+  --hl-macro: #d2a8ff;
+  --hl-decorator: #d2a8ff;
+  --hl-pseudo: #d2a8ff;
+  --hl-property: #7fdbca;
+  --hl-key: #7fdbca;
+  --hl-variable: #ffa198;
+  --hl-param: #f2b5d4;
+  --hl-this: #ff8fab;
+
+  /* Types & builtins */
+  --hl-type: #ffa657;
+  --hl-builtin: #ffa657;
+  --hl-component: #ffa657;
+
+  /* Values */
+  --hl-string: #a5d6ff;
+  --hl-value: #a5d6ff;
+  --hl-cdata: #a5d6ff;
+  --hl-escape: #56d4dd;
+  --hl-interp: #56d4dd;
+  --hl-regex: #f2cc60;
+  --hl-number: #79c0ff;
+  --hl-literal: #79c0ff;
+  --hl-constant: #79c0ff;
+  --hl-entity: #79c0ff;
+  --hl-color: #79c0ff;
+  --hl-symbol: #79c0ff;
+  --hl-unit: #ff9e80;
+
+  /* Markup */
+  --hl-tag: #7ee787;
+  --hl-selector: #7ee787;
+  --hl-attr: #e3b341;
+  --hl-class: #d2a8ff;
+  --hl-id: #d2a8ff;
+  --hl-directive: #ff7b72;
+  --hl-link: #a5d6ff;
+
+  /* Markdown & diagrams */
+  --hl-heading: #7fdbca;
+  --hl-strong: #e6edf3;
+  --hl-emphasis: #e6edf3;
+  --hl-flow: #7fdbca;
+  --hl-arrow: #ffa657;
+
+  /* Diffs */
+  --hl-inserted: #aff5b4;
+  --hl-inserted-bg: rgba(46, 160, 67, 0.18);
+  --hl-deleted: #ffdcd7;
+  --hl-deleted-bg: rgba(248, 81, 73, 0.18);
+}
+
+/* ===== Container ===== */
+:where(pre:has(> code)) {
+  background: var(--hl-bg);
+  color: var(--hl-text);
+  border-color: #21262d;
+}
+
+:where(pre code) {
+  background: transparent;
+  border: none;
+  color: var(--hl-text);
+  tab-size: 2;
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
+}
+
+:where(pre code)::selection,
+:where(pre code) ::selection {
+  background: var(--hl-selection);
+  color: inherit;
+}
+
+/* ===== Comments & structure ===== */
+:where(.tok-comment) { color: var(--hl-comment); font-style: italic; }
+:where(.tok-meta, .tok-prompt) { color: var(--hl-meta); }
+:where(.tok-prompt) { user-select: none; }
+:where(.tok-punct) { color: var(--hl-punct); }
+:where(.tok-doctag) { color: var(--hl-doctag); font-style: normal; font-weight: 600; }
+:where(.tok-note) { color: var(--hl-note); font-style: normal; font-weight: 700; }
+
+/* ===== Keywords & operators ===== */
+:where(.tok-keyword, .tok-atrule) { color: var(--hl-keyword); }
+:where(.tok-operator) { color: var(--hl-operator); }
+
+/* ===== Functions & names ===== */
+:where(.tok-function) { color: var(--hl-function); }
+:where(.tok-macro, .tok-decorator, .tok-pseudo) { color: var(--hl-macro); }
+:where(.tok-property, .tok-key) { color: var(--hl-property); }
+:where(.tok-param) { color: var(--hl-param); }
+:where(.tok-this) { color: var(--hl-this); font-style: italic; }
+:where(.tok-variable) { color: var(--hl-variable); }
+
+/* ===== Types & builtins ===== */
+:where(.tok-type, .tok-builtin, .tok-component) { color: var(--hl-type); }
+
+/* ===== Values ===== */
+:where(.tok-string, .tok-cdata, .tok-value) { color: var(--hl-string); }
+:where(.tok-interp, .tok-escape) { color: var(--hl-escape); }
+:where(.tok-regex) { color: var(--hl-regex); }
+:where(.tok-number, .tok-literal, .tok-constant, .tok-entity, .tok-color, .tok-symbol) { color: var(--hl-number); }
+:where(.tok-unit) { color: var(--hl-unit); }
+
+/* ===== Markup ===== */
+:where(.tok-tag, .tok-selector) { color: var(--hl-tag); }
+:where(.tok-attr) { color: var(--hl-attr); }
+:where(.tok-class, .tok-id) { color: var(--hl-class); }
+:where(.tok-directive) { color: var(--hl-directive); font-style: italic; }
+
+/* ===== Markdown & diagrams ===== */
+:where(.tok-heading) { color: var(--hl-heading); font-weight: 700; }
+:where(.tok-strong) { font-weight: 700; color: var(--hl-strong); }
+:where(.tok-emphasis) { font-style: italic; color: var(--hl-emphasis); }
+:where(.tok-link) { color: var(--hl-link); text-decoration: underline; text-underline-offset: 2px; }
+:where(.tok-flow) { color: var(--hl-flow); }
+:where(.tok-arrow) { color: var(--hl-arrow); font-weight: 600; }
+
+/* ===== Diffs ===== */
+:where(.tok-inserted) {
+  color: var(--hl-inserted);
+  background: var(--hl-inserted-bg);
+  display: block;
+  padding: 0 0.4em;
+  margin: 0 -0.4em;
+}
+:where(.tok-deleted) {
+  color: var(--hl-deleted);
+  background: var(--hl-deleted-bg);
+  display: block;
+  padding: 0 0.4em;
+  margin: 0 -0.4em;
+}
+
+/* ===== Print ===== */
+@media print {
+  :root {
+    --hl-bg: #ffffff;
+    --hl-text: #1f2328;
+    --hl-comment: #57606a;
+    --hl-punct: #454c54;
+    --hl-keyword: #cf222e;
+    --hl-operator: #0550ae;
+    --hl-string: #0a3069;
+    --hl-escape: #0a6b74;
+    --hl-regex: #7a4e00;
+    --hl-number: #0550ae;
+    --hl-unit: #9a3412;
+    --hl-function: #6639ba;
+    --hl-type: #953800;
+    --hl-property: #0f6b5c;
+    --hl-param: #8f2d63;
+    --hl-this: #a40e4c;
+    --hl-variable: #82071e;
+    --hl-tag: #116329;
+    --hl-attr: #6f4e00;
+    --hl-inserted: #116329;
+    --hl-deleted: #82071e;
+    --hl-selection: rgba(9, 105, 218, 0.2);
+  }
+  :where(pre:has(> code)) { border: 1px solid #d0d7de; }
+}

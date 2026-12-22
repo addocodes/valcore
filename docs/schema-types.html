@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schema types · Valcore</title>
+<meta name="description" content="Strings, numbers, booleans, dates, arrays, objects and alternatives, with real-world use cases.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Schema types</h1>
+<p class="subtitle">Strings, numbers, booleans, dates, arrays, objects and alternatives, with real-world use cases.</p>
+
+<h2 id="strings">Strings</h2>
+<p><code>V.string()</code> validates string values with length and word-count bounds, format and pattern checks, allow/deny lists, password presets, and case or whitespace transforms.</p>
+
+<h3 id="full-chaining-example">Full chaining example</h3>
+<pre><code class="language-js">const schema = V.string()
+  .min(2).max(120).length(10)
+  .strMin(5).strMax(255)
+  .pattern(/^[a-zA-Z0-9._-]+$/)
+  .email().url().uuid().alphanum()
+  .creditCard()
+  .hex({ byteAligned: true })
+  .base64({ paddingRequired: false })
+  .dataUri()
+  .ip({ version: ['ipv4', 'ipv6'], cidr: 'optional' })
+  .uri({ scheme: ['https'], allowRelative: false, relativeOnly: false })
+  .domain({ minDomainSegments: 2 })
+  .trim().lowercase().uppercase()
+  .valid('yes', 'no').invalid('root', 'admin')
+  .in(['a', 'b']).notIn(['x', 'y'])
+  .password(8)
+  .words({ min: 2, max: 4 })
+  .splitBy(/\s+/)
+  .wordPattern(/^[A-Za-z][A-Za-z'-]*$/)
+  .required()
+  .label('Field');
+</code></pre>
+
+<h3 id="method-table">Method table — exhaustive</h3>
+<table>
+<thead>
+<tr><th>Method</th><th>Signature</th><th>Description</th><th>Example</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.min(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Minimum length. When <code>.words()</code> is active, applies <strong>per word</strong>.</td><td><code>V.string().min(3).validate('ab').valid === false</code></td><td>Inclusive. <code>msg</code> overrides the default message.</td></tr>
+<tr><td><code>.max(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Maximum length (per-word when <code>.words()</code> active).</td><td><code>V.string().max(2).validate('abc').valid === false</code></td><td>Inclusive.</td></tr>
+<tr><td><code>.length(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Exact length.</td><td><code>V.string().length(2).validate('GH').valid === true</code></td><td>Coexists with <code>.min</code>/<code>.max</code> — all rules must pass.</td></tr>
+<tr><td><code>.strMin(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Whole-string minimum length, even when <code>.words()</code> is active.</td><td><code>V.string().words(2).strMin(6).validate('Hi ok').valid === false</code></td><td>Overrides per-word <code>min</code> for the whole string.</td></tr>
+<tr><td><code>.strMax(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Whole-string maximum length.</td><td><code>V.string().words(2).strMax(40)</code></td><td>—</td></tr>
+<tr><td><code>.pattern(re)</code></td><td><code>(re: RegExp, msg?: string) =&gt; this</code></td><td>Must match <code>re</code>.</td><td><code>V.string().pattern(/^\d+$/)</code></td><td>Non-global regex recommended (<code>.test()</code> mutates <code>lastIndex</code> on <code>/g</code>).</td></tr>
+<tr><td><code>.email(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Valid email address (RFC-lite, not full RFC 5322).</td><td><code>V.string().email().validate('a@b.co').valid</code></td><td>Error code <code>email</code>.</td></tr>
+<tr><td><code>.url(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Valid URL. Requires <code>http://</code> or <code>https://</code> by default.</td><td><code>V.string().url()</code></td><td>For other schemes use <code>.uri({ scheme: [...] })</code>.</td></tr>
+<tr><td><code>.uuid(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Valid UUID v1–v5 (RFC 4122).</td><td><code>V.string().uuid()</code></td><td>Accepts lowercase and uppercase hex.</td></tr>
+<tr><td><code>.alphanum(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>ASCII letters and digits only.</td><td><code>V.string().alphanum().validate('abc123')</code></td><td>Rejects <code>-</code>, <code>_</code>, spaces.</td></tr>
+<tr><td><code>.creditCard(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Luhn-valid credit card number (12–19 digits, ignoring spaces/hyphens).</td><td><code>V.string().creditCard().validate('4111111111111111').valid</code></td><td>Luhn only — not BIN-based.</td></tr>
+<tr><td><code>.hex({ byteAligned })</code></td><td><code>(opts?: { byteAligned?: boolean }, msg?: string) =&gt; this</code></td><td>Hex string; <code>byteAligned: true</code> requires even length.</td><td><code>V.string().hex({ byteAligned: true }).validate('abc').valid === false</code></td><td>—</td></tr>
+<tr><td><code>.base64({ paddingRequired })</code></td><td><code>(opts?: { paddingRequired?: boolean }, msg?: string) =&gt; this</code></td><td>Base64 string.</td><td><code>V.string().base64().validate('aGVsbG8=').valid</code></td><td><code>paddingRequired: false</code> accepts unpadded.</td></tr>
+<tr><td><code>.dataUri(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Valid <code>data:</code> URI.</td><td><code>V.string().dataUri().validate('data:image/png;base64,iVBOR…').valid</code></td><td>—</td></tr>
+<tr><td><code>.ip({ version, cidr })</code></td><td><code>(opts?: { version?: ('ipv4'|'ipv6')[], cidr?: 'optional'|'required'|false }, msg?) =&gt; this</code></td><td>IPv4 / IPv6 address. With <code>cidr: 'required'</code> the value must include <code>/prefix</code>.</td><td><code>V.string().ip({ version: ['ipv4'], cidr: 'required' }).validate('192.168.0.0/24').valid</code></td><td>—</td></tr>
+<tr><td><code>.uri({ scheme, allowRelative, relativeOnly })</code></td><td><code>(opts?: { scheme?: string[], allowRelative?: boolean, relativeOnly?: boolean }, msg?) =&gt; this</code></td><td>RFC 3986 URI. Restrict to schemes, or allow relative paths.</td><td><code>V.string().uri({ scheme: ['https'] }).validate('ftp://x.co').valid === false</code></td><td><code>allowRelative: true</code> accepts <code>/path</code>.</td></tr>
+<tr><td><code>.domain({ minDomainSegments })</code></td><td><code>(opts?: { minDomainSegments?: number }, msg?: string) =&gt; this</code></td><td>Valid hostname.</td><td><code>V.string().domain({ minDomainSegments: 3 }).validate('a.co').valid === false</code></td><td>Default 2 segments (<code>example.com</code>).</td></tr>
+<tr><td><code>.trim()</code></td><td><code>() =&gt; this</code></td><td>Transform: <code>.trim()</code>.</td><td><code>V.string().trim().validate('  hi  ').value === 'hi'</code></td><td>Runs before the rules.</td></tr>
+<tr><td><code>.lowercase()</code></td><td><code>() =&gt; this</code></td><td>Transform: <code>.toLowerCase()</code>.</td><td>—</td><td>—</td></tr>
+<tr><td><code>.uppercase()</code></td><td><code>() =&gt; this</code></td><td>Transform: <code>.toUpperCase()</code>.</td><td>—</td><td>—</td></tr>
+<tr><td><code>.valid(...values)</code></td><td><code>(...values: string[]) =&gt; this</code></td><td>Allow-list. The value must equal one of these.</td><td><code>V.string().valid('a', 'b').validate('c').valid === false</code></td><td>—</td></tr>
+<tr><td><code>.invalid(...values)</code></td><td><code>(...values: string[]) =&gt; this</code></td><td>Deny-list. The value must not equal any of these.</td><td><code>V.string().invalid('root', 'admin')</code></td><td>—</td></tr>
+<tr><td><code>.in(values)</code></td><td><code>(values: string[]) =&gt; this</code></td><td>Alias for <code>.valid(...values)</code>.</td><td><code>V.string().in(['a', 'b'])</code></td><td>—</td></tr>
+<tr><td><code>.notIn(values)</code></td><td><code>(values: string[]) =&gt; this</code></td><td>Alias for <code>.invalid(...values)</code>.</td><td><code>V.string().notIn(['x'])</code></td><td>—</td></tr>
+<tr><td><code>.password(min?)</code></td><td><code>(min?: number, msg?: string) =&gt; this</code></td><td>Password preset: length ≥ <code>min</code> (default 8) <strong>and</strong> at least one upper, one lower, one digit, one symbol.</td><td><code>V.string().password(8).validate('Aa1!aaaa').valid</code></td><td>Message codes <code>passwordUpper</code>, <code>passwordLower</code>, <code>passwordDigit</code>, <code>passwordSymbol</code>.</td></tr>
+<tr><td><code>.words(cfg?)</code></td><td><code>(cfg?: number | { min?: number, max?: number }, msg?: string) =&gt; this</code></td><td>Multi-word mode. <code>n</code> → exactly n; <code>{ min, max }</code> → range; no arg → at least 1.</td><td><code>V.string().words({ min: 2, max: 4 }).validate('John Doe').valid</code></td><td>Reinterprets <code>.min</code>/<code>.max</code> as per-word.</td></tr>
+<tr><td><code>.splitBy(re)</code></td><td><code>(re: RegExp) =&gt; this</code></td><td>Custom word delimiter.</td><td><code>V.string().splitBy(/[,\s]+/).words(3).validate('a,b,c').valid</code></td><td>Default: <code>/\s+/</code>.</td></tr>
+<tr><td><code>.wordPattern(re)</code></td><td><code>(re: RegExp, msg?: string) =&gt; this</code></td><td>Every word must match <code>re</code>.</td><td><code>V.string().words(2).wordPattern(/^[A-Za-z]+$/)</code></td><td>Message code <code>invalidWord</code>.</td></tr>
+</tbody>
+</table>
+
+<h3 id="error-codes-emitted-by-string-rules">Error codes emitted by string rules</h3>
+<table>
+<thead>
+<tr><th>Code</th><th>Rule</th><th>Example message (en)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>required</code></td><td><code>.required()</code></td><td>This field is required</td></tr>
+<tr><td><code>min</code> / <code>max</code></td><td><code>.min</code> / <code>.max</code></td><td>Field must be at least 3</td></tr>
+<tr><td><code>length</code></td><td><code>.length</code></td><td>Field must be exactly 2 characters</td></tr>
+<tr><td><code>pattern</code></td><td><code>.pattern</code></td><td>Field has an invalid format</td></tr>
+<tr><td><code>email</code></td><td><code>.email</code></td><td>Field must be a valid email</td></tr>
+<tr><td><code>url</code></td><td><code>.url</code></td><td>Field must be a valid URL</td></tr>
+<tr><td><code>uuid</code></td><td><code>.uuid</code></td><td>Field must be a valid UUID</td></tr>
+<tr><td><code>alphanum</code></td><td><code>.alphanum</code></td><td>Field must contain only letters and numbers</td></tr>
+<tr><td><code>creditCard</code></td><td><code>.creditCard</code></td><td>Field must be a valid credit card number</td></tr>
+<tr><td><code>hex</code></td><td><code>.hex</code></td><td>Field must be a valid hexadecimal string</td></tr>
+<tr><td><code>base64</code></td><td><code>.base64</code></td><td>Field must be a valid base64 string</td></tr>
+<tr><td><code>dataUri</code></td><td><code>.dataUri</code></td><td>Field must be a valid data URI</td></tr>
+<tr><td><code>ip</code></td><td><code>.ip</code></td><td>Field must be a valid IP</td></tr>
+<tr><td><code>uri</code></td><td><code>.uri</code></td><td>Field must be a valid URI</td></tr>
+<tr><td><code>domain</code></td><td><code>.domain</code></td><td>Field must be a valid domain</td></tr>
+<tr><td><code>valid</code> / <code>in</code></td><td><code>.valid</code> / <code>.in</code></td><td>Field must be one of: a, b</td></tr>
+<tr><td><code>invalid</code> / <code>notIn</code></td><td><code>.invalid</code> / <code>.notIn</code></td><td>Field cannot be one of: x, y</td></tr>
+<tr><td><code>passwordUpper</code> / <code>passwordLower</code> / <code>passwordDigit</code> / <code>passwordSymbol</code></td><td><code>.password()</code></td><td>Password must contain an uppercase letter</td></tr>
+<tr><td><code>mustHaveWordsAtLeast</code> / <code>mustHaveWordsAtMost</code></td><td><code>.words()</code></td><td>Field must contain at least 2 word(s)</td></tr>
+<tr><td><code>eachWordAtLeast</code> / <code>eachWordAtMost</code></td><td><code>.words().min()/.max()</code></td><td>Each word must be at least 2 characters</td></tr>
+<tr><td><code>invalidWord</code></td><td><code>.wordPattern()</code></td><td>Invalid word: "123"</td></tr>
+</tbody>
+</table>
+
+<h3 id="common-string-patterns">Common string patterns</h3>
+<pre><code class="language-js">// URL slug
+V.string().min(2).max(80).pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+// Phone (E.164-ish)
+V.string().pattern(/^\+?\d{7,15}$/);
+
+// ISO date (YYYY-MM-DD)
+V.string().pattern(/^\d{4}-\d{2}-\d{2}$/);
+
+// OTP (6 digits)
+V.string().pattern(/^\d{6}$/);
+
+// Hex colour
+V.string().pattern(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+
+// SemVer
+V.string().pattern(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+)?(?:\+[0-9A-Za-z-]+)?$/);
+</code></pre>
+
+<h3 id="string-gotchas">Gotchas</h3>
+<ul>
+<li><strong><code>.min</code> / <code>.max</code> reinterpreting.</strong> With <code>.words()</code>, <code>.min(n)</code> is per-word. Use <code>.strMin</code> / <code>.strMax</code> to bound the whole string.</li>
+<li><strong><code>.pattern</code> with a global regex.</strong> <code>re.test()</code> mutates <code>lastIndex</code> on <code>/g</code> regexes. Use <code>/…/</code> without the <code>g</code> flag.</li>
+<li><strong><code>.password()</code> is a preset, not a single rule.</strong> It contributes four rules; the first failing one determines <code>result.error</code>.</li>
+<li><strong>Unicode length.</strong> <code>.length()</code> counts UTF-16 code units, not grapheme clusters. For emoji-heavy input, normalise first or use a custom rule.</li>
+<li><strong>Empty string with <code>.required()</code>.</strong> <code>.required()</code> rejects <code>''</code> and <code>'   '</code> (trimmed); <code>.allowEmptyString()</code> reverses this.</li>
+</ul>
+
+<h2 id="multi-word-strings">Multi-word strings (full names)</h2>
+<pre><code class="language-js">const fullName = V.string()
+  .required()
+  .words({ min: 2, max: 4 })
+  .min(2).max(30)                 // per-word
+  .wordPattern(/^[A-Za-z][A-Za-z'-]*$/)
+  .label('Full name');
+
+fullName.validate('John Doe');                 // ✅
+fullName.validate('John Michael van der Doe'); // ✅
+fullName.validate('John');                     // ❌ at least 2 words
+</code></pre>
+<table>
+<thead>
+<tr><th>Call</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.words()</code></td><td>At least 1 word</td></tr>
+<tr><td><code>.words(3)</code></td><td>Exactly 3 words</td></tr>
+<tr><td><code>.words({ min: 2 })</code></td><td>At least 2 words</td></tr>
+<tr><td><code>.words({ min: 2, max: 4 })</code></td><td>Between 2 and 4 words</td></tr>
+<tr><td><code>.splitBy(re)</code></td><td>Custom delimiter</td></tr>
+<tr><td><code>.wordPattern(re)</code></td><td>Each word must match</td></tr>
+</tbody>
+</table>
+
+<h3 id="words-use-case-normalising-a-full-name">Use case: normalising a full name</h3>
+<div class="use-case">
+<h4 id="normalising-and-validating-user-entered-identifiers">Normalising and validating user-entered identifiers</h4>
+<p>Users paste values with stray whitespace and mixed case. <code>transform()</code> runs before the rules, so you validate the cleaned value and get it back as <code>result.value</code>, ready to store.</p>
+<pre><code class="language-js">const handle = V.string()
+  .transform((v) =&gt; (typeof v === 'string' ? v.trim().toLowerCase() : v))
+  .required()
+  .min(3).max(24)
+  .pattern(/^[a-z0-9_]+$/)
+  .label('Handle');
+
+handle.validate('  Ada_Lovelace ').value; // 'ada_lovelace'
+</code></pre>
+</div>
+
+<h3 id="words-use-case-multiple-formats-for-one-field">Use case: accepting several formats for one field</h3>
+<div class="use-case">
+<h4 id="accepting-several-formats-for-one-field">Accepting several formats for one field</h4>
+<p>An ID field may be a UUID or a legacy alphanumeric code. Combine schemas with alternatives instead of writing a custom regex union (see the <a href="#alternatives-and-any">Alternatives</a> section).</p>
+<pre><code class="language-js">const id = V.alternatives().try(V.string().uuid(), V.string().alphanum().length(8));
+id.validate('3f2b8c1e-9d0a-4a51-8d3e-6f1a2b3c4d5e').valid; // true
+</code></pre>
+</div>
+
+<h2 id="numbers">Numbers</h2>
+<p><code>V.number()</code> validates numeric values with bounds, integer/decimal precision, sign, step and port constraints.</p>
+
+<h3 id="numbers-full-chaining-example">Full chaining example</h3>
+<pre><code class="language-js">const schema = V.number()
+  .min(0).max(100)
+  .greater(-1).less(101)
+  .integer().positive().negative()
+  .multiple(5).precision(2).port()
+  .greaterRef('minPrice')
+  .lessRef(V.ref('maxPrice'))
+  .required()
+  .label('Amount');
+</code></pre>
+
+<h3 id="numbers-method-table">Method table — exhaustive</h3>
+<table>
+<thead>
+<tr><th>Method</th><th>Signature</th><th>Description</th><th>Example</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.min(n)</code></td><td><code>(n: number | Ref, msg?: string) =&gt; this</code></td><td>Inclusive lower bound.</td><td><code>V.number().min(0).validate(-1).valid === false</code></td><td>Accepts <code>V.ref()</code> for cross-field bounds.</td></tr>
+<tr><td><code>.max(n)</code></td><td><code>(n: number | Ref, msg?: string) =&gt; this</code></td><td>Inclusive upper bound.</td><td><code>V.number().max(10).validate(11).valid === false</code></td><td>—</td></tr>
+<tr><td><code>.greater(n)</code></td><td><code>(n: number | Ref, msg?: string) =&gt; this</code></td><td>Strict lower bound.</td><td><code>V.number().greater(0).validate(0).valid === false</code></td><td>—</td></tr>
+<tr><td><code>.less(n)</code></td><td><code>(n: number | Ref, msg?: string) =&gt; this</code></td><td>Strict upper bound.</td><td><code>V.number().less(10).validate(10).valid === false</code></td><td>—</td></tr>
+<tr><td><code>.integer(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Whole number (<code>Number.isInteger</code>).</td><td><code>V.number().integer().validate(5.5).valid === false</code></td><td>Rejects <code>Infinity</code>, <code>NaN</code>.</td></tr>
+<tr><td><code>.positive(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td><code>v &gt; 0</code>.</td><td><code>V.number().positive().validate(0).valid === false</code></td><td><code>0</code> is not positive.</td></tr>
+<tr><td><code>.negative(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td><code>v &lt; 0</code>.</td><td><code>V.number().negative().validate(-1).valid</code></td><td>—</td></tr>
+<tr><td><code>.multiple(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Must be a multiple of <code>n</code>.</td><td><code>V.number().multiple(5).validate(7).valid === false</code></td><td>Floats allowed — use with <code>.precision()</code>.</td></tr>
+<tr><td><code>.precision(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Maximum decimal places.</td><td><code>V.number().precision(2).validate(1.234).valid === false</code></td><td>Counts digits after <code>.</code></td></tr>
+<tr><td><code>.port(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Integer in 1–65535.</td><td><code>V.number().port().validate(70000).valid === false</code></td><td>—</td></tr>
+<tr><td><code>.greaterRef(path)</code></td><td><code>(path: string, msg?: string) =&gt; this</code></td><td><code>v &gt; sibling(path)</code>.</td><td><code>V.number().greaterRef('minPrice')</code></td><td>Resolves at validate time.</td></tr>
+<tr><td><code>.lessRef(path)</code></td><td><code>(path: string, msg?: string) =&gt; this</code></td><td><code>v &lt; sibling(path)</code>.</td><td><code>V.number().lessRef('maxPrice')</code></td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3 id="number-error-codes">Error codes</h3>
+<p><code>min</code> · <code>max</code> · <code>greater</code> · <code>less</code> · <code>integer</code> · <code>positive</code> · <code>negative</code> · <code>multiple</code> · <code>precision</code> · <code>port</code> · <code>mustBeGreaterThanRef</code> · <code>mustBeLessThanRef</code></p>
+
+<h3 id="special-numeric-values">Special numeric values</h3>
+<table>
+<thead>
+<tr><th>Value</th><th>Default behaviour</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>NaN</code></td><td>Rejected with type error</td><td><code>Number.isNaN(v)</code> → not a number</td></tr>
+<tr><td><code>Infinity</code> / <code>-Infinity</code></td><td>Rejected with <code>integer</code> rule; accepted as <code>number</code> otherwise</td><td>Use <code>.finite()</code> (planned) to reject explicitly</td></tr>
+<tr><td><code>0</code></td><td>Accepted by <code>.min(0)</code>; rejected by <code>.positive()</code></td><td><code>-0 === 0</code></td></tr>
+<tr><td>Numeric string <code>'5'</code></td><td>Rejected — Valcore does not coerce</td><td>Use <code>.transform(Number)</code> (careful with <code>NaN</code>)</td></tr>
+</tbody>
+</table>
+
+<h3 id="numbers-use-case-money-like-quantities">Use case: money-like and bounded quantities</h3>
+<div class="use-case">
+<h4 id="validating-money-like-and-bounded-quantities">Validating money-like and bounded quantities</h4>
+<p>Quantities need a range, a type (integer or decimal) and often a step. Combine <code>integer()</code>, <code>min</code>/<code>max</code> and <code>multiple</code> so impossible values are rejected before they reach your database.</p>
+<pre><code class="language-js">const quantity = V.number().required().integer().min(1).max(100).label('Quantity');
+const price    = V.number().required().positive().precision(2).label('Price');
+const pack     = V.number().multiple(5).min(5).label('Pack size');
+</code></pre>
+</div>
+
+<h3 id="numbers-use-case-range-inputs">Use case: range inputs that depend on each other</h3>
+<div class="use-case">
+<h4 id="range-inputs-that-depend-on-each-other">Range inputs that depend on each other</h4>
+<p>A maximum price must not be below the minimum. Use the reference helpers rather than comparing values by hand in a submit handler.</p>
+<pre><code class="language-js">const range = V.object({
+  minPrice: V.number().required().min(0),
+  maxPrice: V.number().required().greaterRef('minPrice'),
+});
+</code></pre>
+</div>
+
+<h3 id="precision-caveat">Precision caveat</h3>
+<pre><code class="language-js">V.number().precision(2).validate(1.23).valid;   // true
+V.number().precision(2).validate(1.234).valid;  // false
+V.number().precision(2).validate(1.230).valid;  // true (1.230 === 1.23)
+</code></pre>
+<p>Floating-point arithmetic can produce values like <code>0.30000000000000004</code>. If precision matters, <code>.transform(v =&gt; Math.round(v * 100) / 100)</code> first or validate the string form.</p>
+
+<h2 id="booleans">Booleans</h2>
+<p><code>V.boolean()</code> validates booleans and, by default, the common string/number representations (<code>'true'</code>, <code>'false'</code>, <code>0</code>, <code>1</code>).</p>
+
+<h3 id="booleans-full-chaining-example">Full chaining example</h3>
+<pre><code class="language-js">const schema = V.boolean()
+  .strict()
+  .truthy(true, 1, 'yes', 'on')
+  .falsy(false, 0, 'no', 'off')
+  .required()
+  .label('Accept terms');
+</code></pre>
+
+<h3 id="boolean-default-behaviour">Default behaviour</h3>
+<table>
+<thead>
+<tr><th>Input</th><th>Valid?</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>true</code> / <code>false</code></td><td>✓</td><td>Real booleans.</td></tr>
+<tr><td><code>'true'</code> / <code>'false'</code></td><td>✓</td><td>Lowercase only by default.</td></tr>
+<tr><td><code>1</code> / <code>0</code></td><td>✓</td><td>Numbers.</td></tr>
+<tr><td><code>'yes'</code> / <code>'on'</code></td><td>✗</td><td>Add <code>.truthy('yes', 'on')</code> to allow.</td></tr>
+<tr><td><code>null</code> / <code>undefined</code></td><td>✗</td><td>Optional by default only if you omit <code>.required()</code>.</td></tr>
+<tr><td><code>'TRUE'</code></td><td>✗</td><td>Not in the default set.</td></tr>
+</tbody>
+</table>
+
+<h3 id="boolean-method-table">Method table — exhaustive</h3>
+<table>
+<thead>
+<tr><th>Method</th><th>Signature</th><th>Description</th><th>Example</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.strict(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Only real <code>true</code> / <code>false</code> are valid.</td><td><code>V.boolean().strict().validate('true').valid === false</code></td><td>Turns off the default coercion set.</td></tr>
+<tr><td><code>.truthy(...values)</code></td><td><code>(...values: any[]) =&gt; this</code></td><td>Values accepted as truthy.</td><td><code>V.boolean().truthy(true, 'yes').validate('yes').valid</code></td><td>Replaces the default truthy set.</td></tr>
+<tr><td><code>.falsy(...values)</code></td><td><code>(...values: any[]) =&gt; this</code></td><td>Values accepted as falsy.</td><td><code>V.boolean().falsy(false, 'no').validate('no').valid</code></td><td>Replaces the default falsy set.</td></tr>
+</tbody>
+</table>
+
+<h3 id="boolean-error-codes">Error codes</h3>
+<p><code>required</code> · <code>mustBeBoolean</code> · <code>truthy</code> · <code>falsy</code></p>
+
+<h3 id="boolean-patterns">Patterns</h3>
+<pre><code class="language-js">// GDPR-style checkbox
+const terms = V.boolean().truthy(true).required('You must accept the terms').label('Terms');
+
+// Form submission (accepts HTML checkbox values)
+const active = V.boolean().truthy(true, 'true', 'on', 1).falsy(false, 'false', 'off', 0);
+
+// Strict API boolean
+const flag = V.boolean().strict();
+</code></pre>
+
+<h3 id="boolean-gotchas">Gotchas</h3>
+<ul>
+<li><strong><code>.truthy()</code>/<code>.falsy()</code> replace the default sets.</strong> After <code>.truthy(true)</code>, only <code>true</code> is truthy — <code>1</code>, <code>'true'</code> and <code>'yes'</code> are no longer accepted.</li>
+<li><strong><code>.strict()</code> and <code>.truthy()</code> can be combined</strong> — <code>.strict()</code> first, then <code>.truthy(...)</code> / <code>.falsy(...)</code> to add allowed representations.</li>
+<li><strong><code>0</code> / <code>1</code> as booleans.</strong> By default <code>V.boolean().validate(1).valid === true</code>. If you want a strict boolean, add <code>.strict()</code>.</li>
+</ul>
+
+<h2 id="dates">Dates</h2>
+<p><code>V.date()</code> validates dates and date-like inputs (Date objects, ISO strings, timestamps, formatted strings) with relative and absolute bounds.</p>
+
+<h3 id="dates-full-chaining-example">Full chaining example</h3>
+<pre><code class="language-js">const schema = V.date()
+  .min('2025-01-01').max('2025-12-31')
+  .greater(V.ref('startDate')).less(V.ref('endDate'))
+  .past().future()
+  .iso().timestamp()
+  .format('YYYY-MM-DD')
+  .required()
+  .label('Date');
+</code></pre>
+
+<h3 id="accepted-date-input-forms">Accepted input forms</h3>
+<table>
+<thead>
+<tr><th>Input</th><th>Valid?</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new Date()</code></td><td>✓</td><td>Any Date instance with a valid time.</td></tr>
+<tr><td><code>'2025-01-01'</code></td><td>✓</td><td>Parsed via <code>new Date(value)</code>.</td></tr>
+<tr><td><code>'2025-01-01T12:00:00Z'</code></td><td>✓</td><td>With <code>.iso()</code> to enforce the ISO 8601 format.</td></tr>
+<tr><td><code>Date.now()</code></td><td>✓</td><td>With <code>.timestamp()</code> to require a Unix ms number.</td></tr>
+<tr><td><code>'not-a-date'</code></td><td>✗</td><td><code>new Date(value).getTime()</code> is <code>NaN</code>.</td></tr>
+<tr><td><code>null</code> / <code>undefined</code></td><td>✗</td><td>Optional only if you omit <code>.required()</code>.</td></tr>
+</tbody>
+</table>
+
+<h3 id="date-method-table">Method table — exhaustive</h3>
+<table>
+<thead>
+<tr><th>Method</th><th>Signature</th><th>Description</th><th>Example</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.min(d)</code></td><td><code>(d: Date | string | number | Ref, msg?: string) =&gt; this</code></td><td>Inclusive lower bound.</td><td><code>V.date().min('2025-01-01')</code></td><td><code>d</code> is parsed with <code>new Date(d)</code> unless it's a <code>Ref</code>.</td></tr>
+<tr><td><code>.max(d)</code></td><td><code>(d: Date | string | number | Ref, msg?: string) =&gt; this</code></td><td>Inclusive upper bound.</td><td><code>V.date().max('2025-12-31')</code></td><td>—</td></tr>
+<tr><td><code>.greater(d)</code></td><td><code>(d: Date | string | number | Ref, msg?: string) =&gt; this</code></td><td>Strict lower bound.</td><td><code>V.date().greater('2025-01-01').validate('2025-01-01').valid === false</code></td><td>—</td></tr>
+<tr><td><code>.less(d)</code></td><td><code>(d: Date | string | number | Ref, msg?: string) =&gt; this</code></td><td>Strict upper bound.</td><td>—</td><td>—</td></tr>
+<tr><td><code>.past(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td><code>v &lt; now</code>.</td><td><code>V.date().past().validate(yesterday).valid</code></td><td>Evaluated at validate time.</td></tr>
+<tr><td><code>.future(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td><code>v &gt; now</code>.</td><td><code>V.date().future().validate(tomorrow).valid</code></td><td>—</td></tr>
+<tr><td><code>.iso(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Must be an ISO 8601 timestamp string (<code>2025-01-01T12:00:00Z</code>).</td><td><code>V.date().iso().validate('2025-01-01').valid === false</code></td><td>Rejects date-only strings.</td></tr>
+<tr><td><code>.timestamp(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Must be a Unix ms number.</td><td><code>V.date().timestamp().validate(Date.now()).valid</code></td><td>—</td></tr>
+<tr><td><code>.format(fmt)</code></td><td><code>(fmt: string, msg?: string) =&gt; this</code></td><td>Must match a token format. Tokens: <code>YYYY</code>, <code>MM</code>, <code>DD</code>, <code>HH</code>, <code>mm</code>, <code>ss</code>.</td><td><code>V.date().format('YYYY-MM-DD').validate('2025-03-15').valid</code></td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3 id="date-error-codes">Error codes</h3>
+<p><code>required</code> · <code>mustBeDate</code> · <code>min</code> · <code>max</code> · <code>greater</code> · <code>less</code> · <code>mustBeInPast</code> · <code>mustBeInFuture</code> · <code>mustBeIso</code> · <code>mustBeTimestamp</code> · <code>mustMatchFormat</code> · <code>mustBeAfterRef</code> · <code>mustBeBeforeRef</code></p>
+
+<h3 id="date-time-zones">Time zones</h3>
+<ul>
+<li><code>new Date('2025-01-01')</code> parses as <strong>UTC midnight</strong> in modern engines.</li>
+<li><code>new Date('2025-01-01T00:00:00')</code> (no <code>Z</code>, no offset) parses as <strong>local time</strong>.</li>
+<li><code>.iso()</code> requires a <code>Z</code> suffix.</li>
+<li><code>.format('YYYY-MM-DD')</code> matches the string form, not the parsed date.</li>
+</ul>
+
+<h3 id="date-patterns">Patterns</h3>
+<pre><code class="language-js">// Date of birth
+const dob = V.date().required('Date of birth is required').past().label('Date of birth');
+
+// Date range
+const range = V.object({
+  startDate: V.date().required(),
+  endDate:   V.date().required().greater(V.ref('startDate')),
+});
+
+// ISO-only field
+const scheduled = V.date().iso().future().label('Scheduled for');
+
+// Unix timestamp
+const expires = V.date().timestamp().future();
+</code></pre>
+
+<h2 id="arrays">Arrays</h2>
+<p><code>V.array()</code> validates arrays of any type, with item-level schemas, positional schemas, cardinality bounds and uniqueness.</p>
+
+<h3 id="arrays-full-chaining-example">Full chaining example</h3>
+<pre><code class="language-js">const schema = V.array()
+  .items(V.string().min(2))
+  .orderedItems([V.string(), V.number(), V.boolean()])
+  .min(1).max(10).length(3)
+  .unique()
+  .required()
+  .label('Tags');
+</code></pre>
+
+<h3 id="array-method-table">Method table — exhaustive</h3>
+<table>
+<thead>
+<tr><th>Method</th><th>Signature</th><th>Description</th><th>Example</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.items(schema)</code></td><td><code>(schema: Schema) =&gt; this</code></td><td>Every element must match <code>schema</code>.</td><td><code>V.array().items(V.string().min(2)).validate(['ab', 'c']).valid === false</code></td><td>Path in <code>details</code> includes the index, e.g. <code>items[1]</code>.</td></tr>
+<tr><td><code>.orderedItems([...])</code></td><td><code>(schemas: Schema[]) =&gt; this</code></td><td>Position-based validation. Element <code>i</code> matches <code>schemas[i]</code>.</td><td><code>V.array().orderedItems([V.string(), V.number()]).validate(['a', 1]).valid</code></td><td>Tuple-like validation.</td></tr>
+<tr><td><code>.min(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Minimum item count.</td><td><code>V.array().min(2).validate([1]).valid === false</code></td><td>Inclusive.</td></tr>
+<tr><td><code>.max(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Maximum item count.</td><td><code>V.array().max(2).validate([1, 2, 3]).valid === false</code></td><td>Inclusive.</td></tr>
+<tr><td><code>.length(n)</code></td><td><code>(n: number, msg?: string) =&gt; this</code></td><td>Exact item count.</td><td><code>V.array().length(2).validate([1, 2]).valid</code></td><td>—</td></tr>
+<tr><td><code>.unique(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>No duplicate items (by <code>===</code> for primitives, <code>JSON.stringify</code> for objects).</td><td><code>V.array().unique().validate([1, 1]).valid === false</code></td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3 id="array-error-codes">Error codes</h3>
+<p><code>required</code> · <code>mustBeArray</code> · <code>items</code> · <code>orderedItems</code> · <code>min</code> · <code>max</code> · <code>length</code> · <code>mustBeUnique</code></p>
+
+<h3 id="array-details-path">Details path with arrays</h3>
+<pre><code class="language-js">const r = V.array().items(V.string().min(2)).validate(['ab', 'c']);
+r.details; // [{ path: '[1]', code: 'min', message: 'Field must be at least 2' }]
+</code></pre>
+<pre><code class="language-js">const r = V.object({ tags: V.array().items(V.string().min(2)) }).validate({ tags: ['ab', 'c'] });
+r.details[0].path; // 'tags[1]'
+</code></pre>
+
+<h3 id="array-patterns">Patterns</h3>
+<pre><code class="language-js">// Non-empty string array
+const tags = V.array().items(V.string().min(1)).min(1).max(10);
+
+// Tuple
+const point = V.array().orderedItems([V.number(), V.number()]).length(2);
+
+// Unique IDs
+const ids = V.array().items(V.string().uuid()).unique().min(1);
+
+// Nested arrays
+const matrix = V.array().items(V.array().items(V.number()));
+</code></pre>
+
+<h2 id="objects">Objects</h2>
+<p><code>V.object(shape)</code> validates object shapes field by field, reporting each failing field's path.</p>
+
+<h3 id="objects-full-chaining-example">Full chaining example</h3>
+<pre><code class="language-js">const schema = V.object({ email: V.string().required().email() })
+  .keys({ email: V.string().required().email() })
+  .unknown(true)
+  .stripUnknown()
+  .strict()
+  .dependency('password', 'confirm')
+  .rename('emailAddress', 'email')
+  .required()
+  .abortEarly(false)
+  .label('Payload');
+</code></pre>
+
+<h3 id="object-method-table">Method table — exhaustive</h3>
+<table>
+<thead>
+<tr><th>Method</th><th>Signature</th><th>Description</th><th>Example</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.keys(shape)</code></td><td><code>(shape: Record&lt;string, Schema&gt;) =&gt; this</code></td><td>Replace the shape.</td><td><code>V.object({}).keys({ email: V.string().email() })</code></td><td>—</td></tr>
+<tr><td><code>.unknown(true)</code></td><td><code>(allow?: boolean) =&gt; this</code></td><td>Allow extra keys (default).</td><td><code>V.object({…}).unknown(true)</code></td><td>Unknown keys are kept in <code>value</code>.</td></tr>
+<tr><td><code>.stripUnknown()</code></td><td><code>() =&gt; this</code></td><td>Remove extra keys from <code>value</code>.</td><td><code>V.object({ name: V.string() }).stripUnknown().validate({ name: 'x', extra: 1 }).value</code> → <code>{ name: 'x' }</code></td><td>Does not fail — just drops.</td></tr>
+<tr><td><code>.strict()</code></td><td><code>() =&gt; this</code></td><td>Reject extra keys.</td><td><code>V.object({ name: V.string() }).strict().validate({ name: 'x', extra: 1 }).valid === false</code></td><td>Emits <code>notAllowed</code> error; <code>details[].code === 'strict'</code>.</td></tr>
+<tr><td><code>.dependency(k, reqs)</code></td><td><code>(key: string, required: string | string[]) =&gt; this</code></td><td>If <code>k</code> is present, each <code>reqs</code> must be present too.</td><td><code>V.object({ password: V.string(), confirm: V.string() }).dependency('password', 'confirm')</code></td><td>Error code <code>dependency</code>.</td></tr>
+<tr><td><code>.rename(from, to)</code></td><td><code>(from: string, to: string) =&gt; this</code></td><td>Rename an input key before validation.</td><td><code>V.object({ email: V.string().required() }).rename('emailAddress', 'email').validate({ emailAddress: 'a@b.co' }).valid</code></td><td>Runs before the rules; <code>value</code> has the new key.</td></tr>
+<tr><td><code>.required(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>The object itself must be present.</td><td><code>V.object({…}).required()</code></td><td>Inherited from <code>Schema</code>.</td></tr>
+<tr><td><code>.abortEarly(false)</code></td><td><code>(b?: boolean) =&gt; this</code></td><td>Collect all field errors.</td><td><code>V.object({ email: V.string().required(), age: V.number().required() }).abortEarly(false).validate({}).errors.length</code> → 2</td><td>Inherited.</td></tr>
+</tbody>
+</table>
+
+<h3 id="object-error-codes">Error codes</h3>
+<p><code>required</code> · <code>mustBeObject</code> · <code>strict</code> / <code>notAllowed</code> · <code>dependency</code> · plus every child rule's code.</p>
+
+<h3 id="object-details-path-shape">Details.path shape</h3>
+<table>
+<thead>
+<tr><th>Input</th><th><code>details[].path</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>{ email: 'x' }</code> with <code>email</code> invalid</td><td><code>'email'</code></td></tr>
+<tr><td><code>{ user: { email: 'x' } }</code></td><td><code>'user.email'</code></td></tr>
+<tr><td><code>{ user: { address: { city: '' } } }</code></td><td><code>'user.address.city'</code></td></tr>
+<tr><td><code>{ items: [{ name: '' }] }</code></td><td><code>'items[0].name'</code></td></tr>
+<tr><td><code>{ tags: ['ab', 'c'] }</code> with <code>items(V.string().min(2))</code></td><td><code>'tags[1]'</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="object-patterns">Patterns</h3>
+<pre><code class="language-js">// Strict API payload
+const payload = V.object({
+  email: V.string().required().email(),
+  age:   V.number().required().integer().min(18),
+}).strict();
+
+// Nested
+const order = V.object({
+  email:    V.string().required().email(),
+  shipping: V.object({ line1: V.string().required(), city: V.string().required() }),
+  billing:  V.object({ line1: V.string().required(), city: V.string().required() }),
+}).abortEarly(false);
+
+// Field dependency
+const passwordChange = V.object({
+  password: V.string().required().min(8),
+  confirm:  V.string().required(),
+}).dependency('password', 'confirm');
+
+// Rename legacy field
+const user = V.object({ email: V.string().required().email() }).rename('mail', 'email');
+</code></pre>
+
+<h3 id="object-use-case-reusable-address">Use case: a reusable address schema nested in an order</h3>
+<div class="use-case">
+<h4 id="a-reusable-address-schema-nested-in-an-order">A reusable address schema nested in an order</h4>
+<p>Compose small schemas into bigger ones. Failing fields report their full path (for example <code>shipping.postcode</code>), which maps directly to nested form state.</p>
+<pre><code class="language-js">const address = V.object({
+  line1:    V.string().required(),
+  city:     V.string().required(),
+  postcode: V.string().required().min(3).max(10),
+});
+
+const order = V.object({
+  email:    V.string().required().email(),
+  shipping: address,
+  billing:  address,
+}).abortEarly(false);
+
+order.validate(payload).details; // [{ path: 'shipping.postcode', message: ... }]
+</code></pre>
+</div>
+
+<h3 id="object-gotchas">Gotchas</h3>
+<ul>
+<li><strong><code>.strict()</code> and <code>.stripUnknown()</code> conflict</strong> — applying both yields <code>.stripUnknown()</code> winning for <code>value</code> and <code>.strict()</code> failing. Pick one.</li>
+<li><strong><code>_shape</code> is internal.</strong> To merge shapes, build a new object with spread: <code>V.object({ ...a._shape, ...b._shape })</code> — but <code>_shape</code> is not part of the public API; consider <code>.keys({ ... })</code> if you control the shape.</li>
+<li><strong><code>details</code> order</strong> — when <code>.abortEarly(false)</code>, fields are validated in shape order; <code>errors</code> mirrors <code>details</code>.</li>
+</ul>
+
+<h2 id="alternatives-and-any">Alternatives and any</h2>
+<p><code>V.alternatives()</code> accepts a value matching <strong>any</strong> of several schemas. <code>V.any()</code> accepts nearly anything, with optional allow/deny lists.</p>
+
+<h3 id="alternatives">Alternatives</h3>
+<pre><code class="language-js">const id = V.alternatives().try(
+  V.string().uuid(),
+  V.number().integer().positive(),
+);
+</code></pre>
+<table>
+<thead>
+<tr><th>Method</th><th>Signature</th><th>Description</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.try(...schemas)</code></td><td><code>(...schemas: Schema[]) =&gt; this</code></td><td>Add candidate schemas. Every candidate is tried; the first valid one wins.</td><td><code>V.alternatives().try(V.string(), V.number())</code></td></tr>
+<tr><td><code>.try(schemas[])</code></td><td><code>(schemas: Schema[]) =&gt; this</code></td><td>Array form.</td><td><code>V.alternatives().try([V.string(), V.number()])</code></td></tr>
+</tbody>
+</table>
+<p><strong>Error shape</strong> when no alternative matches:</p>
+<pre><code class="language-js">const r = V.alternatives().try(V.string().uuid(), V.number()).validate('nope');
+r.error;   // 'Value did not match any alternative: …'
+r.details; // [{ code: 'alternatives', message: '…' }]
+</code></pre>
+<p>The <code>detail</code> placeholder in the locale template <code>noAlternative</code> is filled with a summary of each candidate's first error.</p>
+
+<h3 id="any">Any</h3>
+<p><code>V.any()</code> accepts <code>string</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>, <code>null</code>, <code>undefined</code> — everything. Add <code>.valid(...)</code> / <code>.invalid(...)</code> to constrain.</p>
+<pre><code class="language-js">V.any().valid('draft', 'published').validate('draft').valid;   // true
+V.any().invalid('deleted').validate('deleted').valid;          // false
+</code></pre>
+<table>
+<thead>
+<tr><th>Method</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.valid(...values)</code></td><td>Allow-list.</td></tr>
+<tr><td><code>.invalid(...values)</code></td><td>Deny-list.</td></tr>
+<tr><td><code>.required()</code></td><td>Value must not be <code>null</code>/<code>undefined</code>/<code>''</code>.</td></tr>
+<tr><td><code>.allowNull()</code> / <code>.allowEmptyString()</code></td><td>Reverse the required check.</td></tr>
+</tbody>
+</table>
+
+<h3 id="alternatives-error-codes">Error codes</h3>
+<p><code>mustBeOneOf</code> (from <code>.valid</code>) · <code>mustNotBeOneOf</code> (from <code>.invalid</code>) · <code>noAlternative</code> (from <code>alternatives</code>).</p>
+
+<h3 id="alternatives-patterns">Patterns</h3>
+<pre><code class="language-js">// UUID or legacy numeric ID
+const id = V.alternatives().try(V.string().uuid(), V.number().integer().positive());
+
+// JSON value (any of the six types)
+const json = V.alternatives().try(
+  V.string(), V.number(), V.boolean(), V.array(), V.object({}), V.any().allowNull()
+);
+
+// Status enum with fallback
+const status = V.any().valid('draft', 'published', 'archived').default('draft');
+</code></pre>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

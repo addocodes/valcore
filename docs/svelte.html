@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Svelte · Valcore</title>
+<meta name="description" content="Svelte with shadcn-svelte, Skeleton UI, Flowbite Svelte and Bits UI.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Svelte</h1>
+<p class="subtitle">Svelte with shadcn-svelte, Skeleton UI, Flowbite Svelte and Bits UI.</p>
+
+<p>Svelte is store-based. <code>V.forSvelte(schema, opts)</code> returns a writable store with <code>subscribe</code>, <code>set</code>, <code>update</code> and <code>setAsync</code>. Reading <code>$email</code> in a template gives you the live <code>valid</code> and <code>error</code> state, and <code>email.set(value)</code> runs validation.</p>
+
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  const email = V.forSvelte(V.string().required().email(), { value: '' });
+&lt;/script&gt;
+
+&lt;input
+  type=&quot;email&quot;
+  on:input={(e) =&gt; email.set(e.target.value)}
+  aria-invalid={!$email.valid}
+  aria-describedby=&quot;email-error&quot;
+/&gt;
+{#if $email.error}
+  &lt;span id=&quot;email-error&quot; role=&quot;alert&quot;&gt;{$email.error}&lt;/span&gt;
+{/if}
+</code></pre>
+
+<hr />
+<h2 id="core-adapter-chainable-and-mini">Core adapter, chainable and mini</h2>
+<p><code>forSvelte</code> returns a writable store with <code>set</code>, <code>update</code> and <code>setAsync</code>, so <code>$email.error</code> is reactive.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  const email = V.forSvelte(V.string().required().email());
+&lt;/script&gt;
+
+&lt;input type=&quot;email&quot; on:input={(e) =&gt; email.set(e.currentTarget.value)} aria-invalid={!$email.valid} /&gt;
+{#if $email.error}&lt;span role=&quot;alert&quot;&gt;{$email.error}&lt;/span&gt;{/if}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import { writable, derived } from 'svelte/store';
+  import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+  const validate = toValidator(
+    pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+  );
+
+  const value = writable('');
+  const touched = writable(false);
+  const error = derived([value, touched], ([$v, $t]) =&gt; ($t ? validate($v).error : null));
+&lt;/script&gt;
+
+&lt;input type=&quot;email&quot; on:input={(e) =&gt; value.set(e.currentTarget.value)} on:blur={() =&gt; touched.set(true)} aria-invalid={!!$error} /&gt;
+{#if $error}&lt;span role=&quot;alert&quot;&gt;{$error}&lt;/span&gt;{/if}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="shadcn-svelte">shadcn-svelte</h2>
+<p>shadcn-svelte components live in your repo; the store drives <code>aria-invalid</code> and the message.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  import { Input } from '$lib/components/ui/input';
+  import { Label } from '$lib/components/ui/label';
+  const email = V.shadcnSvelte(V.string().required().email());
+&lt;/script&gt;
+
+&lt;div class=&quot;grid gap-1.5&quot;&gt;
+  &lt;Label for=&quot;email&quot;&gt;Email&lt;/Label&gt;
+  &lt;Input id=&quot;email&quot; type=&quot;email&quot; on:input={(e) =&gt; email.set(e.currentTarget.value)} on:blur={() =&gt; email.set($email.value)} aria-invalid={!$email.valid} /&gt;
+  {#if $email.error}&lt;p class=&quot;text-sm text-destructive&quot;&gt;{$email.error}&lt;/p&gt;{/if}
+&lt;/div&gt;
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import { writable, derived } from 'svelte/store';
+  import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+  import { Input } from '$lib/components/ui/input';
+  import { Label } from '$lib/components/ui/label';
+
+  const validate = toValidator(
+    pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+  );
+
+  const value = writable('');
+  const touched = writable(false);
+  const error = derived([value, touched], ([$v, $t]) =&gt; ($t ? validate($v).error : null));
+&lt;/script&gt;
+
+&lt;div class=&quot;grid gap-1.5&quot;&gt;
+  &lt;Label for=&quot;email&quot;&gt;Email&lt;/Label&gt;
+  &lt;Input id=&quot;email&quot; type=&quot;email&quot; on:input={(e) =&gt; value.set(e.currentTarget.value)} on:blur={() =&gt; touched.set(true)} aria-invalid={!!$error} /&gt;
+  {#if $error}&lt;p class=&quot;text-sm text-destructive&quot;&gt;{$error}&lt;/p&gt;{/if}
+&lt;/div&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="skeleton-ui">Skeleton UI</h2>
+<p>Skeleton styles fields with Tailwind utility classes, so toggle the error class from the store.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  const email = V.skeleton(V.string().required().email());
+&lt;/script&gt;
+
+&lt;label class=&quot;label&quot;&gt;
+  &lt;span&gt;Email&lt;/span&gt;
+  &lt;input class=&quot;input&quot; class:input-error={!$email.valid} type=&quot;email&quot; on:input={(e) =&gt; email.set(e.currentTarget.value)} on:blur={() =&gt; email.set($email.value)} /&gt;
+  {#if $email.error}&lt;p class=&quot;text-error-500 text-sm&quot;&gt;{$email.error}&lt;/p&gt;{/if}
+&lt;/label&gt;
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import { writable, derived } from 'svelte/store';
+  import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+  const validate = toValidator(
+    pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+  );
+
+  const value = writable('');
+  const touched = writable(false);
+  const error = derived([value, touched], ([$v, $t]) =&gt; ($t ? validate($v).error : null));
+&lt;/script&gt;
+
+&lt;label class=&quot;label&quot;&gt;
+  &lt;span&gt;Email&lt;/span&gt;
+  &lt;input class=&quot;input&quot; class:input-error={!!$error} type=&quot;email&quot; on:input={(e) =&gt; value.set(e.currentTarget.value)} on:blur={() =&gt; touched.set(true)} /&gt;
+  {#if $error}&lt;p class=&quot;text-error-500 text-sm&quot;&gt;{$error}&lt;/p&gt;{/if}
+&lt;/label&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="flowbite-svelte">Flowbite Svelte</h2>
+<p>Flowbite Svelte inputs take a <code>color</code> prop and a <code>Helper</code> component for the message.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  import { Input, Label, Helper } from 'flowbite-svelte';
+  const email = V.flowbiteSvelte(V.string().required().email());
+&lt;/script&gt;
+
+&lt;Label for=&quot;email&quot; color={!$email.valid ? 'red' : 'gray'}&gt;Email&lt;/Label&gt;
+&lt;Input id=&quot;email&quot; type=&quot;email&quot; color={!$email.valid ? 'red' : 'base'} on:input={(e) =&gt; email.set(e.currentTarget.value)} /&gt;
+{#if $email.error}&lt;Helper color=&quot;red&quot;&gt;{$email.error}&lt;/Helper&gt;{/if}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import { writable, derived } from 'svelte/store';
+  import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+  import { Input, Label, Helper } from 'flowbite-svelte';
+
+  const validate = toValidator(
+    pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+  );
+
+  const value = writable('');
+  const touched = writable(false);
+  const error = derived([value, touched], ([$v, $t]) =&gt; ($t ? validate($v).error : null));
+&lt;/script&gt;
+
+&lt;Label for=&quot;email&quot; color={!!$error ? 'red' : 'gray'}&gt;Email&lt;/Label&gt;
+&lt;Input id=&quot;email&quot; type=&quot;email&quot; color={!!$error ? 'red' : 'base'} on:input={(e) =&gt; value.set(e.currentTarget.value)} /&gt;
+{#if $error}&lt;Helper color=&quot;red&quot;&gt;{$error}&lt;/Helper&gt;{/if}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="bits-ui">Bits UI</h2>
+<p>Bits UI is headless, so the store output goes straight onto your own markup and ARIA attributes.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  import { Label } from 'bits-ui';
+  const email = V.bitsUI(V.string().required().email());
+&lt;/script&gt;
+
+&lt;Label.Root for=&quot;email&quot;&gt;Email&lt;/Label.Root&gt;
+&lt;input id=&quot;email&quot; type=&quot;email&quot; on:input={(e) =&gt; email.set(e.currentTarget.value)} aria-invalid={!$email.valid} /&gt;
+{#if $email.error}&lt;p role=&quot;alert&quot;&gt;{$email.error}&lt;/p&gt;{/if}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-svelte">&lt;script&gt;
+  import { writable, derived } from 'svelte/store';
+  import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+  import { Label } from 'bits-ui';
+
+  const validate = toValidator(
+    pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+  );
+
+  const value = writable('');
+  const touched = writable(false);
+  const error = derived([value, touched], ([$v, $t]) =&gt; ($t ? validate($v).error : null));
+&lt;/script&gt;
+
+&lt;Label.Root for=&quot;email&quot;&gt;Email&lt;/Label.Root&gt;
+&lt;input id=&quot;email&quot; type=&quot;email&quot; on:input={(e) =&gt; value.set(e.currentTarget.value)} on:blur={() =&gt; touched.set(true)} aria-invalid={!!$error} /&gt;
+{#if $error}&lt;p role=&quot;alert&quot;&gt;{$error}&lt;/p&gt;{/if}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<hr />
+<h2 id="common-svelte-patterns">Common Svelte patterns</h2>
+
+<h3 id="basic-store">Basic store</h3>
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  const email = V.forSvelte(V.string().required().email(), { value: '' });
+&lt;/script&gt;
+
+&lt;input type=&quot;email&quot; on:input={(e) =&gt; email.set(e.currentTarget.value)} aria-invalid={!$email.valid} /&gt;
+{#if $email.error}&lt;span role=&quot;alert&quot;&gt;{$email.error}&lt;/span&gt;{/if}
+</code></pre>
+
+<h3 id="async-store">Async store</h3>
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  const username = V.forSvelte(V.string().required().min(3).external(async (v) =&gt; !(await api.taken(v))));
+&lt;/script&gt;
+
+&lt;input on:input={(e) =&gt; username.setAsync(e.currentTarget.value)} /&gt;
+{#if $username.error}&lt;span role=&quot;alert&quot;&gt;{$username.error}&lt;/span&gt;{/if}
+</code></pre>
+
+<h3 id="subscribe-for-derived-state"><code>subscribe</code> for derived state</h3>
+<pre><code class="language-svelte">&lt;script&gt;
+  import { derived } from 'svelte/store';
+  const email = V.forSvelte(V.string().required().email());
+  const showError = derived(email, ($e) =&gt; $e.touched &amp;&amp; !!$e.error);
+&lt;/script&gt;
+</code></pre>
+
+<h3 id="svelte-gotchas">Gotchas</h3>
+<ul>
+<li><strong>Initial store value</strong> — <code>valid: true</code> until the first <code>set</code>.</li>
+<li><strong><code>setAsync</code></strong> — returns a Promise; the store updates when it resolves.</li>
+<li><strong><code>inputProps</code> is a getter</strong> — reactive via Svelte's auto-subscription.</li>
+</ul>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

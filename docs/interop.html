@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interop &amp; types · Valcore</title>
+<meta name="description" content="JSON Schema, Standard Schema and TypeScript inference.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Interop &amp; types</h1>
+<p class="subtitle">JSON Schema, Standard Schema and TypeScript inference.</p>
+
+<h2 id="json-schema-output">JSON Schema output</h2>
+<p>Every schema can emit a JSON Schema object via <code>.toJSONSchema()</code> or <code>~standard.jsonSchema</code>. This unlocks:</p>
+<ul>
+<li><strong>OpenAPI</strong> generation</li>
+<li><strong>Vercel AI SDK</strong> structured outputs</li>
+<li><strong>LangChain.js</strong> tool definitions</li>
+<li><strong>Fastify / Hono</strong> schema integration</li>
+<li>Any tool consuming <strong>Standard Schema</strong></li>
+</ul>
+<pre><code class="language-js">const user = V.object({
+  email: V.string().required().email(),
+  age: V.number().required().min(18),
+});
+
+user.toJSONSchema();
+// {
+//   type: 'object',
+//   properties: {
+//     email: { type: 'string', format: 'email' },
+//     age:   { type: 'number', minimum: 18 }
+//   },
+//   required: ['email', 'age']
+// }
+
+user['~standard'].jsonSchema; // same object
+</code></pre>
+
+<h3 id="what-the-converter-maps">What the converter maps</h3>
+<table>
+<thead>
+<tr><th>Valcore rule</th><th>JSON Schema key</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.min(n)</code> (string)</td><td><code>minLength</code></td></tr>
+<tr><td><code>.max(n)</code> (string)</td><td><code>maxLength</code></td></tr>
+<tr><td><code>.min(n)</code> (number)</td><td><code>minimum</code></td></tr>
+<tr><td><code>.max(n)</code> (number)</td><td><code>maximum</code></td></tr>
+<tr><td><code>.min(n)</code> (array)</td><td><code>minItems</code></td></tr>
+<tr><td><code>.max(n)</code> (array)</td><td><code>maxItems</code></td></tr>
+<tr><td><code>.length(n)</code> (string)</td><td><code>minLength</code> + <code>maxLength</code></td></tr>
+<tr><td><code>.length(n)</code> (array)</td><td><code>minItems</code> + <code>maxItems</code></td></tr>
+<tr><td><code>.pattern(re)</code></td><td><code>pattern</code></td></tr>
+<tr><td><code>.email()</code></td><td><code>format: 'email'</code></td></tr>
+<tr><td><code>.url()</code></td><td><code>format: 'uri'</code></td></tr>
+<tr><td><code>.uuid()</code></td><td><code>format: 'uuid'</code></td></tr>
+<tr><td><code>.integer()</code></td><td><code>type: 'integer'</code></td></tr>
+<tr><td><code>.positive()</code></td><td><code>exclusiveMinimum: 0</code></td></tr>
+<tr><td><code>.negative()</code></td><td><code>exclusiveMaximum: 0</code></td></tr>
+<tr><td><code>.required()</code> on object</td><td><code>required: [key]</code> on parent</td></tr>
+<tr><td><code>.items(schema)</code></td><td><code>items: { … }</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="what-the-converter-does-not-map">What the converter does <strong>not</strong> map (current implementation in <code>index.js</code>)</h3>
+<ul>
+<li><code>.valid()</code> / <code>.invalid()</code> → no <code>enum</code> (handled by the standalone <code>src/to-json-schema.js</code>, currently unused)</li>
+<li><code>.multiple(n)</code> → no <code>multipleOf</code></li>
+<li><code>.greater(n)</code> / <code>.less(n)</code> (non-ref) → no <code>exclusiveMinimum</code> / <code>exclusiveMaximum</code></li>
+<li><code>.unique()</code> → no <code>uniqueItems</code></li>
+<li><code>.ip()</code> → no <code>format: 'ipv4'</code></li>
+<li><code>.domain()</code> → no <code>format: 'hostname'</code></li>
+<li><code>.alternatives()</code> → no <code>anyOf</code></li>
+<li><code>.allowNull()</code> → no <code>type: [..., 'null']</code></li>
+<li><code>.strict()</code> → no <code>additionalProperties: false</code></li>
+<li><code>.default()</code> → no <code>default</code> key</li>
+<li><code>.orderedItems()</code> → no <code>prefixItems</code></li>
+</ul>
+<div class="callout callout-warn"><strong>Heads up</strong> <code>src/to-json-schema.js</code> contains a <strong>richer</strong> implementation (handles <code>alternatives</code>→<code>anyOf</code>, <code>unique</code>→<code>uniqueItems</code>, <code>allowNull</code>, <code>strictUnknown</code>, <code>default</code>, <code>ip</code>, <code>domain</code>, <code>greater</code>/<code>less</code>, <code>multiple</code>, <code>valid</code>→<code>enum</code>, <code>orderedItems</code>→<code>prefixItems</code>). The inline converter in <code>index.js</code> is the one actually used by <code>.toJSONSchema()</code>. The standalone file appears to be dead code — see the recommendation below.</div>
+
+<h3 id="standard-schema-access">Standard Schema access</h3>
+<pre><code class="language-js">schema['~standard'].jsonSchema;   // same object as toJSONSchema()
+</code></pre>
+
+<h3 id="json-schema-use-cases">Use cases</h3>
+
+<h4 id="openapi-generation">OpenAPI generation</h4>
+<pre><code class="language-js">const components = {
+  schemas: {
+    User: user.toJSONSchema(),
+  },
+};
+</code></pre>
+
+<h4 id="vercel-ai-sdk-structured-outputs">Vercel AI SDK structured outputs</h4>
+<pre><code class="language-js">import { generateObject } from 'ai';
+import { openai } from '@ai-sdk/openai';
+
+const { object } = await generateObject({
+  model: openai('gpt-4o'),
+  schema: user['~standard'].jsonSchema,
+  prompt: 'Generate a user',
+});
+</code></pre>
+
+<h4 id="langchainjs-tool-definitions">LangChain.js tool definitions</h4>
+<pre><code class="language-js">const tool = {
+  name: 'createUser',
+  description: 'Create a user',
+  parameters: user.toJSONSchema(),
+};
+</code></pre>
+
+<h4 id="fastify-schema">Fastify schema</h4>
+<pre><code class="language-js">fastify.post('/users', {
+  schema: { body: user.toJSONSchema() },
+  handler: async (req, reply) =&gt; ({ ok: true }),
+});
+</code></pre>
+
+<h4 id="hono-schema">Hono schema</h4>
+<pre><code class="language-js">import { zValidator } from 'some-standard-schema-validator';
+app.post('/users', zValidator('json', user), (c) =&gt; c.json({ ok: true }));
+</code></pre>
+
+<h3 id="json-schema-patterns">Patterns</h3>
+<pre><code class="language-js">// Top-level object
+const js = V.object({ email: V.string().required().email() }).toJSONSchema();
+
+// Leaf
+const emailSchema = V.string().required().email().toJSONSchema();
+// { type: 'string', format: 'email' }
+
+// Nested object
+const nested = V.object({
+  user: V.object({
+    email: V.string().required().email(),
+  }),
+}).toJSONSchema();
+// { type: 'object', properties: { user: { type: 'object', properties: { email: { type: 'string', format: 'email' } }, required: ['email'] } }, required: ['user'] }
+</code></pre>
+
+<h3 id="use-cases-json-schema">Use cases</h3>
+<div class="use-case">
+<h4 id="publishing-the-same-schema-as-api-documentation">Publishing the same schema as API documentation</h4>
+<p>One definition can validate requests and describe them to OpenAPI tooling, Fastify, Hono or LLM tool definitions, so docs never drift from behaviour.</p>
+<pre><code class="language-js">const body = V.object({
+  email: V.string().required().email(),
+  age:   V.number().integer().min(0),
+});
+
+console.log(JSON.stringify(body.toJSONSchema(), null, 2));
+</code></pre>
+</div>
+
+<h3 id="json-schema-recommendation">Recommendation</h3>
+<p>If you want the richer conversion (enums, <code>anyOf</code>, <code>uniqueItems</code>, <code>additionalProperties: false</code>, <code>prefixItems</code>, <code>default</code>), switch <code>index.js</code>'s <code>toJSONSchema()</code> to delegate to <code>src/to-json-schema.js</code> — or port the missing cases from that file into the inline version. Otherwise the docs should honestly list what is not converted.</p>
+
+<h2 id="standard-schema">Standard Schema</h2>
+<p>Every schema implements the <strong>Standard Schema V1</strong> interface, so it works with any Standard Schema consumer out of the box — tRPC, TanStack Form, Hono, Fastify, and more.</p>
+<pre><code class="language-js">const schema = V.string().required().email();
+
+schema['~standard'].version;   // 1
+schema['~standard'].vendor;    // 'valcore'
+
+const result = schema['~standard'].validate('test@example.com');
+if ('value' in result) {
+  console.log(result.value);   // 'test@example.com'
+} else {
+  console.log(result.issues);  // [{ message, path }]
+}
+</code></pre>
+
+<h3 id="the-interface">The interface</h3>
+<pre><code class="language-ts">interface StandardSchemaV1&lt;Input = unknown, Output = Input&gt; {
+  readonly '~standard': {
+    readonly version: 1;
+    readonly vendor: string;
+    readonly validate: (value: unknown) =&gt;
+      | { value: Output }                    // success
+      | { issues: ReadonlyArray&lt;Issue&gt; }     // failure
+      | Promise&lt;{ value: Output } | { issues: ReadonlyArray&lt;Issue&gt; }&gt;;
+    readonly types?: { input: Input; output: Output };
+    readonly jsonSchema?: Record&lt;string, unknown&gt;;
+  };
+}
+</code></pre>
+
+<h3 id="what-valcore-exposes">What Valcore exposes</h3>
+<table>
+<thead>
+<tr><th>Property</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>~standard.version</code></td><td><code>1</code></td></tr>
+<tr><td><code>~standard.vendor</code></td><td><code>'valcore'</code></td></tr>
+<tr><td><code>~standard.validate(value)</code></td><td>sync or async (matches the schema)</td></tr>
+<tr><td><code>~standard.types</code></td><td><code>{ input, output }</code> (for TypeScript inference)</td></tr>
+<tr><td><code>~standard.jsonSchema</code></td><td>same object as <code>.toJSONSchema()</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="consumers-that-work">Consumers that work</h3>
+<table>
+<thead>
+<tr><th>Consumer</th><th>How it uses <code>~standard</code></th></tr>
+</thead>
+<tbody>
+<tr><td><strong>tRPC</strong></td><td>Procedure input validation</td></tr>
+<tr><td><strong>TanStack Form</strong></td><td>Form field validation</td></tr>
+<tr><td><strong>Hono</strong> (with a validator middleware)</td><td>Request body validation</td></tr>
+<tr><td><strong>Fastify</strong> (via <code>fastify-type-provider-*</code>)</td><td>Route schema</td></tr>
+<tr><td><strong>Anything implementing Standard Schema V1</strong></td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3 id="standard-schema-patterns">Patterns</h3>
+<pre><code class="language-js">// tRPC procedure
+const router = t.router({
+  createUser: t.procedure
+    .input(V.object({ email: V.string().required().email() }))
+    .mutation(({ input }) =&gt; ({ ok: true, input })),
+});
+
+// TanStack Form
+const form = useForm({
+  defaultValues: { email: '' },
+  validators: { onChange: V.string().required().email() },
+});
+</code></pre>
+
+<h3 id="standard-vs-schema-validate"><code>~standard</code> vs <code>schema.validate()</code></h3>
+<table>
+<thead>
+<tr><th>Property</th><th><code>schema.validate()</code></th><th><code>~standard.validate()</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Result shape</td><td><code>{ valid, error, errors, details, value }</code></td><td><code>{ value }</code> or <code>{ issues }</code></td></tr>
+<tr><td><code>code</code> on details/issues</td><td>✓</td><td>✗ (V1 spec doesn't include <code>code</code>)</td></tr>
+<tr><td><code>path</code></td><td>✓ (string like <code>'user.email'</code>)</td><td>✓ (array like <code>['user', 'email']</code>)</td></tr>
+<tr><td>Sync / async</td><td><code>validate</code> sync, <code>validateAsync</code> async</td><td><code>validate</code> auto — sync or Promise</td></tr>
+<tr><td><code>value</code> on failure</td><td>Original input</td><td>Not included</td></tr>
+</tbody>
+</table>
+<p>Use <code>~standard.validate()</code> when you're talking to a Standard Schema consumer; use <code>schema.validate()</code> when you need <code>code</code>, <code>failedOver</code>, or the <code>valid</code> boolean.</p>
+
+<h2 id="type-inference">Type inference</h2>
+<p><code>V.Infer&lt;typeof schema&gt;</code> gives you the exact TypeScript type of the schema's <strong>output</strong> (after transforms and defaults).</p>
+<pre><code class="language-ts">import V from 'valcore';
+
+const userSchema = V.object({
+  email: V.string().required().email(),
+  age:   V.number().required().integer().min(18),
+  name:  V.string().required(),
+});
+
+type User = V.Infer&lt;typeof userSchema&gt;;
+// { email: string; age: number; name: string }
+
+const user: User = { email: 'x@y.co', age: 25, name: 'Jane' };
+</code></pre>
+
+<h3 id="the-three-inference-helpers">The three inference helpers</h3>
+<table>
+<thead>
+<tr><th>Type</th><th>What it gives you</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.Infer&lt;S&gt;</code></td><td>The <strong>output</strong> type (after <code>.transform()</code>, after <code>.default()</code>)</td></tr>
+<tr><td><code>V.InferInput&lt;S&gt;</code></td><td>The <strong>input</strong> type (before transforms)</td></tr>
+<tr><td><code>V.InferOutput&lt;S&gt;</code></td><td>Alias for <code>V.Infer&lt;S&gt;</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="what-it-handles">What it handles</h3>
+<ul>
+<li><strong>Primitives</strong> — <code>V.string()</code>, <code>V.number()</code>, <code>V.boolean()</code>, <code>V.date()</code>, <code>V.any()</code></li>
+<li><strong>Arrays</strong> — <code>V.array().items(V.string())</code> → <code>string[]</code></li>
+<li><strong>Objects</strong> — <code>V.object({ ... })</code> → <code>{ … }</code></li>
+<li><strong>Optional fields</strong> — <code>V.string().optional()</code> → <code>string | undefined</code></li>
+<li><strong>Defaults</strong> — <code>V.string().default('x')</code> → <code>string</code> (never <code>undefined</code>)</li>
+<li><strong>Transforms</strong> — <code>V.string().transform(Number)</code> → the return type of <code>transform</code></li>
+<li><strong><code>whenContext</code> narrowing</strong> — narrows on the context shape</li>
+</ul>
+
+<h3 id="type-inference-patterns">Patterns</h3>
+<pre><code class="language-ts">// Object → type
+const user = V.object({
+  email: V.string().required().email(),
+  age:   V.number().required().integer().min(18),
+});
+type User = V.Infer&lt;typeof user&gt;;
+
+// Defaults remove undefined
+const config = V.object({
+  host: V.string().default('localhost'),
+  port: V.number().default(3000),
+});
+type Config = V.Infer&lt;typeof config&gt;;   // { host: string; port: number }
+
+// Optional adds undefined
+const search = V.object({
+  q:    V.string().optional(),
+  page: V.number().default(1),
+});
+type Search = V.Infer&lt;typeof search&gt;;   // { q: string | undefined; page: number }
+
+// Array items
+const tags = V.array().items(V.string().min(1));
+type Tags = V.Infer&lt;typeof tags&gt;;       // string[]
+
+// Input vs output (transform changes the type)
+const age = V.string().transform((s) =&gt; Number(s));
+type AgeInput  = V.InferInput&lt;typeof age&gt;;   // string
+type AgeOutput = V.InferOutput&lt;typeof age&gt;;  // number
+</code></pre>
+
+<h3 id="infer-vs-inferinput-vs-inferoutput"> <code>V.Infer</code> vs <code>V.InferInput</code> vs <code>V.InferOutput</code></h3>
+<table>
+<thead>
+<tr><th>Helper</th><th>When the type differs from <code>V.Infer</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.Infer</code></td><td>output — same as <code>V.InferOutput</code></td></tr>
+<tr><td><code>V.InferInput</code></td><td>input — differs when <code>.transform()</code> is used</td></tr>
+<tr><td><code>V.InferOutput</code></td><td>alias for <code>V.Infer</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="typescript-declarations">TypeScript declarations</h3>
+<p>The typings are shipped in <code>src/index.d.ts</code>. Use <code>V.Infer&lt;typeof schema&gt;</code> <strong>without</strong> <code>typeof schema</code> type assertions:</p>
+<pre><code class="language-ts">const user = V.object({ email: V.string().required().email() });
+type User = V.Infer&lt;typeof user&gt;;   // ✓
+</code></pre>
+
+<h3 id="type-inference-gotchas">Gotchas</h3>
+<ul>
+<li><strong><code>V.Infer</code> requires <code>typeof</code></strong> — it takes the schema <strong>type</strong>, not the schema value.</li>
+<li><strong>Namespace export</strong> — <code>import V from 'valcore'</code> exposes <code>V.Infer</code>. <code>import { V } from 'valcore'</code> also works.</li>
+<li><strong><code>whenContext</code> narrowing</strong> — the type narrows based on the <code>fn</code> return type; the <code>then</code> branch only applies when <code>fn</code> returns a specific literal.</li>
+</ul>
+
+<h3 id="full-example-with-validators">Full example with validators</h3>
+<pre><code class="language-ts">import V from 'valcore';
+
+const userSchema = V.object({
+  email: V.string().required().email(),
+  age:   V.number().required().integer().min(18),
+  role:  V.string().required().valid('user', 'admin'),
+});
+
+type User = V.Infer&lt;typeof userSchema&gt;;
+
+function createUser(input: unknown): User {
+  return V.assert(userSchema, input);
+}
+
+const u = createUser({ email: 'a@b.co', age: 25, role: 'user' });
+// `u` is typed as `User`
+</code></pre>
+
+<h2 id="typescript">TypeScript</h2>
+<p>Valcore includes TypeScript declarations for its entire public API. Use <code>V.Infer&lt;typeof schema&gt;</code> to derive the exact type, <code>V.InferInput</code> for what goes in and <code>V.InferOutput</code> for what comes out. See <a href="interop.html#type-inference">Type inference</a>.</p>
+
+<h3 id="what-is-typed">What is typed</h3>
+<table>
+<thead>
+<tr><th>Surface</th><th>Typed?</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.string()</code>, <code>V.number()</code>, <code>V.boolean()</code>, <code>V.date()</code>, <code>V.array()</code>, <code>V.object()</code>, <code>V.alternatives()</code>, <code>V.any()</code></td><td>✓</td><td>All factories</td></tr>
+<tr><td>Chainable methods</td><td>✓</td><td>Every method returns <code>this</code>-typed</td></tr>
+<tr><td><code>.validate()</code> / <code>.validateAsync()</code></td><td>✓</td><td>Returns <code>ValidationResult&lt;T&gt;</code></td></tr>
+<tr><td><code>result.details</code></td><td>✓</td><td><code>ValidationIssue[]</code></td></tr>
+<tr><td><code>V.Infer&lt;S&gt;</code> / <code>V.InferInput&lt;S&gt;</code> / <code>V.InferOutput&lt;S&gt;</code></td><td>✓</td><td>Full inference</td></tr>
+<tr><td><code>valcore/mini</code></td><td>✓</td><td>Separate <code>mini.d.ts</code></td></tr>
+<tr><td><code>valcore/presets</code></td><td>✓</td><td><code>createPresets(V)</code> typed</td></tr>
+<tr><td><code>valcore/locales</code></td><td>✓</td><td>Locale objects typed</td></tr>
+<tr><td>Framework adapters</td><td>✓</td><td><code>V.forVue</code> / <code>V.forReact</code> / …</td></tr>
+<tr><td>Backend helpers</td><td>✓</td><td><code>V.express</code> / <code>V.hono</code> / …</td></tr>
+<tr><td><code>~standard</code> interface</td><td>✓</td><td><code>StandardSchemaV1</code> types</td></tr>
+</tbody>
+</table>
+
+<h3 id="tsconfig-recommended"><code>tsconfig.json</code> recommended</h3>
+<pre><code class="language-jsonc">{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["ES2020", "DOM"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "test/test-types.ts"]
+}
+</code></pre>
+
+<h3 id="running-type-checks">Running type checks</h3>
+<pre><code class="language-bash">npm run test:types
+</code></pre>
+<p>The script runs <code>tsc --noEmit --strict --lib es2020,dom test/test-types.ts</code> — note the explicit <code>--lib</code>, which bypasses <code>tsconfig.json</code> for the type-check script.</p>
+
+<h3 id="typescript-patterns">Patterns</h3>
+<pre><code class="language-ts">// Infer from a schema
+const user = V.object({
+  email: V.string().required().email(),
+  age:   V.number().required().integer().min(18),
+});
+type User = V.Infer&lt;typeof user&gt;;
+
+// Input vs output
+const schema = V.string().transform((s) =&gt; Number(s));
+type In  = V.InferInput&lt;typeof schema&gt;;   // string
+type Out = V.InferOutput&lt;typeof schema&gt;;  // number
+
+// Reuse in functions
+function validateUser(input: unknown): User {
+  return V.assert(user, input);
+}
+
+// Typed adapter
+import { useState } from 'react';
+const [email, setEmail] = useState&lt;string&gt;('');
+const field = V.forReact(V.string().required().email(), email, { onChange: setEmail });
+// field is fully typed
+</code></pre>
+
+<h3 id="standard-schema-type-helpers">Standard Schema type helpers</h3>
+<pre><code class="language-ts">import type { StandardSchemaV1 } from 'valcore';
+
+const schema: StandardSchemaV1&lt;{ email: string }, { email: string }&gt; = V.object({
+  email: V.string().required().email(),
+});
+</code></pre>
+
+<h3 id="typescript-gotchas">Gotchas</h3>
+<ul>
+<li><strong><code>moduleResolution: "Bundler"</code> is required</strong> — <code>package.json</code> <code>exports</code> uses <code>types</code> / <code>import</code> / <code>require</code> conditions.</li>
+<li><strong><code>skipLibCheck: true</code></strong> — recommended; the <code>.d.ts</code> files use modern TypeScript features.</li>
+<li><strong><code>tsc</code> without <code>--lib</code></strong> — the default target lib may not include <code>DOM</code> (needed for <code>HTMLInputElement</code> in <code>V.forVanilla</code>). Use <code>--lib es2020,dom</code> or set it in <code>tsconfig.json</code>.</li>
+</ul>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

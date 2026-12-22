@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React · Valcore</title>
+<meta name="description" content="React and its UI libraries: MUI, shadcn/ui, Mantine, Chakra UI, Ant Design, Headless UI, Radix UI and React-Bootstrap.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>React</h1>
+<p class="subtitle">React and its UI libraries: MUI, shadcn/ui, Mantine, Chakra UI, Ant Design, Headless UI, Radix UI and React-Bootstrap.</p>
+
+<p>React keeps state in hooks, so <code>V.forReact(schema, value, opts)</code> receives the current state value and your setter. It returns <code>onChange</code> and <code>onBlur</code> handlers, plus <code>inputProps</code> and <code>errorProps</code> that carry ARIA attributes. Validation runs as the user types or leaves the field, and <code>field.error</code> holds the current message.</p>
+
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+
+function EmailInput() {
+  const [email, setEmail] = useState('');
+  const field = V.forReact(V.string().required().email(), email, {
+    onChange: setEmail,
+    label: 'Email',
+  });
+  return (
+    &lt;&gt;
+      &lt;input type=&quot;email&quot; value={email} {...field.inputProps} onChange={field.onChange} onBlur={field.onBlur} /&gt;
+      {field.error &amp;&amp; &lt;span {...field.errorProps}&gt;{field.error}&lt;/span&gt;}
+    &lt;/&gt;
+  );
+}
+</code></pre>
+
+<hr />
+<h2 id="core-adapter-chainable-and-mini">Core adapter, chainable and mini</h2>
+<p>The core adapter returns <code>onChange</code>, <code>onBlur</code>, <code>inputProps</code> and <code>errorProps</code> for plain elements.</p>
+<p><strong>Chainable build.</strong> The schema <code>V.string().required().email()</code> is created once. It is handed to the <code>V.forReact</code> core adapter together with <code>useState</code> state; the helper returns a controller exposing <code>error</code>, <code>valid</code>, <code>validate()</code> and <code>validateAsync()</code> shaped for this setup. In the example, the component re-renders with the new <code>error</code> after each change or blur. Because the helper comes from the main <code>valcore</code> package, this version supports every chainable feature, such as <code>V.ref()</code> and <code>when()</code>.</p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.forReact(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;&gt;
+      &lt;input type=&quot;email&quot; value={email} onChange={field.onChange} onBlur={field.onBlur} aria-invalid={!!field.error} /&gt;
+      {field.error &amp;&amp; &lt;span role=&quot;alert&quot;&gt;{field.error}&lt;/span&gt;}
+    &lt;/&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong> The mini build has no framework helpers. Instead, <code>pipe()</code> composes the rules and <code>toValidator()</code> turns them into a plain function that returns the usual result object. The example keeps a <code>touched</code> flag so the error only appears after the user interacts, then computes <code>error</code> from <code>validate(value)</code>. Wire it into the framework the same way as the chainable version, and nothing but the functions you import is added to your bundle:</p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;&gt;
+      &lt;input type=&quot;email&quot; value={email} onChange={(e) =&gt; setEmail(e.target.value)} onBlur={() =&gt; setTouched(true)} aria-invalid={!!error} /&gt;
+      {error &amp;&amp; &lt;span role=&quot;alert&quot;&gt;{error}&lt;/span&gt;}
+    &lt;/&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="mui-material-ui">MUI (Material UI)</h2>
+<p>MUI's <code>TextField</code> takes <code>error</code> and <code>helperText</code>, which the helper exposes on <code>inputProps</code>.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+import TextField from '@mui/material/TextField';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.mui(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;TextField
+      label=&quot;Email&quot;
+      value={email}
+      onChange={field.onChange}
+      onBlur={field.onBlur}
+      error={field.inputProps.error}
+      helperText={field.inputProps.helperText}
+    /&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import TextField from '@mui/material/TextField';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;TextField
+      label=&quot;Email&quot;
+      value={email}
+      onChange={(e) =&gt; setEmail(e.target.value)}
+      onBlur={() =&gt; setTouched(true)}
+      error={!!error}
+      helperText={error}
+    /&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="shadcnui">shadcn/ui</h2>
+<p>shadcn/ui components are copied into your project, so the adapter simply drives <code>aria-invalid</code> and the message text that your <code>Input</code> and <code>Label</code> already style.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.shadcn(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;div className=&quot;grid gap-1.5&quot;&gt;
+      &lt;Label htmlFor=&quot;email&quot;&gt;Email&lt;/Label&gt;
+      &lt;Input id=&quot;email&quot; value={email} onChange={field.onChange} onBlur={field.onBlur} aria-invalid={!!field.error} /&gt;
+      {field.error &amp;&amp; &lt;p className=&quot;text-sm text-destructive&quot;&gt;{field.error}&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;div className=&quot;grid gap-1.5&quot;&gt;
+      &lt;Label htmlFor=&quot;email&quot;&gt;Email&lt;/Label&gt;
+      &lt;Input id=&quot;email&quot; value={email} onChange={(e) =&gt; setEmail(e.target.value)} onBlur={() =&gt; setTouched(true)} aria-invalid={!!error} /&gt;
+      {error &amp;&amp; &lt;p className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="mantine">Mantine</h2>
+<p>Mantine inputs take an <code>error</code> prop (string or node) and render it under the field.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+import { TextInput } from '@mantine/core';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.mantine(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;TextInput label=&quot;Email&quot; value={email} onChange={field.onChange} onBlur={field.onBlur} error={field.error} /&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import { TextInput } from '@mantine/core';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;TextInput label=&quot;Email&quot; value={email} onChange={(e) =&gt; setEmail(e.target.value)} onBlur={() =&gt; setTouched(true)} error={error} /&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="chakra-ui">Chakra UI</h2>
+<p>This uses the Chakra UI v3 <code>Field</code> API; on v2 swap in <code>FormControl</code>, <code>FormLabel</code> and <code>FormErrorMessage</code> with <code>isInvalid</code>.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+import { Field, Input } from '@chakra-ui/react';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.chakra(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;Field.Root invalid={!!field.error}&gt;
+      &lt;Field.Label&gt;Email&lt;/Field.Label&gt;
+      &lt;Input value={email} onChange={field.onChange} onBlur={field.onBlur} /&gt;
+      &lt;Field.ErrorText&gt;{field.error}&lt;/Field.ErrorText&gt;
+    &lt;/Field.Root&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import { Field, Input } from '@chakra-ui/react';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;Field.Root invalid={!!error}&gt;
+      &lt;Field.Label&gt;Email&lt;/Field.Label&gt;
+      &lt;Input value={email} onChange={(e) =&gt; setEmail(e.target.value)} onBlur={() =&gt; setTouched(true)} /&gt;
+      &lt;Field.ErrorText&gt;{error}&lt;/Field.ErrorText&gt;
+    &lt;/Field.Root&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+<div class="callout callout-warn"><strong>Heads up</strong> The Chakra adapter currently emits <code>isInvalid</code> (v2 API). If you use Chakra v3, bind <code>invalid={!!field.error}</code> as shown above — do not rely on <code>field.inputProps</code>.</div>
+
+<h2 id="ant-design">Ant Design</h2>
+<p>Ant Design reads feedback from <code>validateStatus</code> and <code>help</code> on <code>Form.Item</code>.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+import { Form, Input } from 'antd';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.antd(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;Form.Item label=&quot;Email&quot; validateStatus={!!field.error ? 'error' : ''} help={field.error}&gt;
+      &lt;Input value={email} onChange={field.onChange} onBlur={field.onBlur} /&gt;
+    &lt;/Form.Item&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import { Form, Input } from 'antd';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;Form.Item label=&quot;Email&quot; validateStatus={!!error ? 'error' : ''} help={error}&gt;
+      &lt;Input value={email} onChange={(e) =&gt; setEmail(e.target.value)} onBlur={() =&gt; setTouched(true)} /&gt;
+    &lt;/Form.Item&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="headless-ui">Headless UI</h2>
+<p>Headless UI inputs accept an <code>invalid</code> flag and wire labels for you; the adapter supplies the state and text.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+import { Field, Input, Label } from '@headlessui/react';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.headlessUI(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;Field&gt;
+      &lt;Label&gt;Email&lt;/Label&gt;
+      &lt;Input value={email} onChange={field.onChange} onBlur={field.onBlur} invalid={!!field.error} /&gt;
+      {field.error &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{field.error}&lt;/p&gt;}
+    &lt;/Field&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import { Field, Input, Label } from '@headlessui/react';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;Field&gt;
+      &lt;Label&gt;Email&lt;/Label&gt;
+      &lt;Input value={email} onChange={(e) =&gt; setEmail(e.target.value)} onBlur={() =&gt; setTouched(true)} invalid={!!error} /&gt;
+      {error &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{error}&lt;/p&gt;}
+    &lt;/Field&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="radix-ui">Radix UI</h2>
+<p>Radix Form lets you inject server-style errors with <code>serverInvalid</code> and <code>forceMatch</code>, which is the natural place for adapter output.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+import * as Form from '@radix-ui/react-form';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.radix(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;Form.Root&gt;
+      &lt;Form.Field name=&quot;email&quot; serverInvalid={!!field.error}&gt;
+        &lt;Form.Label&gt;Email&lt;/Form.Label&gt;
+        &lt;Form.Control value={email} onChange={field.onChange} onBlur={field.onBlur} /&gt;
+        &lt;Form.Message forceMatch={!!field.error}&gt;{field.error}&lt;/Form.Message&gt;
+      &lt;/Form.Field&gt;
+    &lt;/Form.Root&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import * as Form from '@radix-ui/react-form';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;Form.Root&gt;
+      &lt;Form.Field name=&quot;email&quot; serverInvalid={!!error}&gt;
+        &lt;Form.Label&gt;Email&lt;/Form.Label&gt;
+        &lt;Form.Control value={email} onChange={(e) =&gt; setEmail(e.target.value)} onBlur={() =&gt; setTouched(true)} /&gt;
+        &lt;Form.Message forceMatch={!!error}&gt;{error}&lt;/Form.Message&gt;
+      &lt;/Form.Field&gt;
+    &lt;/Form.Root&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="react-bootstrap">React-Bootstrap</h2>
+<p>React-Bootstrap shows <code>Feedback</code> when the control has <code>isInvalid</code> set.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+import Form from 'react-bootstrap/Form';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.reactBootstrap(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+
+  return (
+    &lt;Form.Group controlId=&quot;email&quot;&gt;
+      &lt;Form.Label&gt;Email&lt;/Form.Label&gt;
+      &lt;Form.Control type=&quot;email&quot; value={email} onChange={field.onChange} onBlur={field.onBlur} isInvalid={!!field.error} /&gt;
+      &lt;Form.Control.Feedback type=&quot;invalid&quot;&gt;{field.error}&lt;/Form.Control.Feedback&gt;
+    &lt;/Form.Group&gt;
+  );
+}
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-jsx">import { useState } from 'react';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import Form from 'react-bootstrap/Form';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(email).error : null;
+
+  return (
+    &lt;Form.Group controlId=&quot;email&quot;&gt;
+      &lt;Form.Label&gt;Email&lt;/Form.Label&gt;
+      &lt;Form.Control type=&quot;email&quot; value={email} onChange={(e) =&gt; setEmail(e.target.value)} onBlur={() =&gt; setTouched(true)} isInvalid={!!error} /&gt;
+      &lt;Form.Control.Feedback type=&quot;invalid&quot;&gt;{error}&lt;/Form.Control.Feedback&gt;
+    &lt;/Form.Group&gt;
+  );
+}
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<hr />
+<h2 id="common-react-patterns">Common React patterns</h2>
+
+<h3 id="single-field-with-usestate">Single field with <code>useState</code></h3>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.forReact(V.string().required().email(), email, {
+    onChange: setEmail,
+    label: 'Email',
+  });
+
+  return (
+    &lt;&gt;
+      &lt;input
+        type=&quot;email&quot;
+        value={email}
+        onChange={field.onChange}
+        onBlur={field.onBlur}
+        aria-invalid={!!field.error}
+        aria-describedby=&quot;email-error&quot;
+      /&gt;
+      {field.error &amp;&amp; &lt;span id=&quot;email-error&quot; role=&quot;alert&quot;&gt;{field.error}&lt;/span&gt;}
+    &lt;/&gt;
+  );
+}
+</code></pre>
+
+<h3 id="mui-textfield">MUI TextField</h3>
+<pre><code class="language-jsx">&lt;TextField
+  label=&quot;Email&quot;
+  value={email}
+  onChange={field.onChange}
+  onBlur={field.onBlur}
+  error={!!field.error}
+  helperText={field.error}
+/&gt;
+</code></pre>
+
+<h3 id="shadcnui">shadcn/ui</h3>
+<pre><code class="language-jsx">&lt;Label htmlFor=&quot;email&quot;&gt;Email&lt;/Label&gt;
+&lt;Input id=&quot;email&quot; value={email} onChange={field.onChange} onBlur={field.onBlur} aria-invalid={!!field.error} /&gt;
+{field.error &amp;&amp; &lt;p className=&quot;text-sm text-destructive&quot;&gt;{field.error}&lt;/p&gt;}
+</code></pre>
+
+<h3 id="form-level-validation">Form-level validation</h3>
+<pre><code class="language-jsx">const schema = V.object({
+  email: V.string().required().email(),
+  age:   V.number().required().integer().min(18),
+}).abortEarly(false);
+
+const [form, setForm] = useState({ email: '', age: '' });
+const field = V.forReact(schema, form, { label: 'Form' });
+
+const onSubmit = (e) =&gt; {
+  e.preventDefault();
+  const r = field.validate(form);
+  if (!r.valid) return;
+  // submit r.value
+};
+</code></pre>
+
+<h3 id="react-gotchas">Gotchas</h3>
+<ul>
+<li><strong><code>field.inputProps</code> is a snapshot</strong> — read <code>field.error</code> / <code>field.valid</code> directly in JSX.</li>
+<li><strong><code>onChange</code> accepts both a DOM event and a raw value</strong> — <code>onChange(e)</code> or <code>onChange('x')</code> both work.</li>
+<li><strong>Async rules</strong> — <code>field.onChange</code> skips them; use <code>await field.validateAsync(email)</code> for the async path.</li>
+<li><strong><code>state</code> is mutable</strong> — <code>field.state</code> is the internal state object; don't spread it into props expecting it to re-render.</li>
+</ul>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

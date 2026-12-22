@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core concepts · Valcore</title>
+<meta name="description" content="The mental model behind every Valcore schema.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Core concepts</h1>
+<p class="subtitle">The mental model behind every Valcore schema.</p>
+
+<h2 id="schemas-are-chains">Schemas are chains</h2>
+<p>Every validator starts from a <strong>factory</strong> and is refined by <strong>chaining</strong>. Each call returns a new schema — the original is never mutated — so you can build a base and branch from it.</p>
+<pre><code class="language-js">import V from 'valcore';
+
+const base   = V.string().required();
+const email  = base.email();
+const code   = base.min(6).max(10).alphanum();
+
+// `base` is unchanged. `email` and `code` are independent chains.
+</code></pre>
+<p><strong>Why this matters</strong></p>
+<ul>
+<li><strong>Reuse</strong> — a base chain can be extended in several places without cross-contamination.</li>
+<li><strong>Composition</strong> — object shapes are maps of schemas, so nesting is natural.</li>
+<li><strong>Compile</strong> — <code>.compile()</code> and <code>.toJSONSchema()</code> are <strong>pure</strong> functions of the chain — they read the accumulated rule list.</li>
+<li><strong>Determinism</strong> — the same chain always produces the same result for the same input (except <code>.external()</code>, which does I/O).</li>
+</ul>
+
+<h3 id="the-internal-model">The internal model</h3>
+<p>A schema instance carries a small set of fields:</p>
+<table>
+<thead>
+<tr><th>Field</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>_type</code></td><td><code>string</code> | <code>number</code> | <code>boolean</code> | <code>date</code> | <code>array</code> | <code>object</code> | <code>alternatives</code> | <code>any</code></td></tr>
+<tr><td><code>_rules</code></td><td>Ordered list of <code>{ name, fn, meta }</code> — the single source of truth for validation, JSON Schema and AOT compile</td></tr>
+<tr><td><code>_required</code> / <code>_requiredMessage</code></td><td><code>required()</code> / custom message</td></tr>
+<tr><td><code>_default</code> / <code>_hasDefault</code></td><td><code>default()</code></td></tr>
+<tr><td><code>_label</code></td><td><code>label()</code> — human name for messages</td></tr>
+<tr><td><code>_allowNull</code> / <code>_allowEmptyString</code></td><td><code>allowNull()</code> / <code>allowEmptyString()</code></td></tr>
+<tr><td><code>_customValidators</code></td><td><code>custom()</code></td></tr>
+<tr><td><code>_transforms</code></td><td><code>transform()</code></td></tr>
+<tr><td><code>_whenRules</code></td><td><code>when()</code></td></tr>
+<tr><td><code>_contextRules</code></td><td><code>whenContext()</code></td></tr>
+<tr><td><code>_abortEarly</code></td><td><code>abortEarly()</code></td></tr>
+<tr><td><code>_failoverValue</code> / <code>_hasFailover</code></td><td><code>failover()</code></td></tr>
+<tr><td><code>_externalRules</code></td><td><code>external()</code></td></tr>
+<tr><td><code>_errorCode</code></td><td><code>errorCode()</code></td></tr>
+<tr><td><code>_compiled</code> / <code>_compiledFn</code></td><td><code>compile()</code> memoisation</td></tr>
+</tbody>
+</table>
+
+<h2 id="one-result-shape-everywhere">One result shape, everywhere</h2>
+<p><code>.validate()</code> never throws for invalid data. It always returns the <strong>same object shape</strong>:</p>
+<pre><code class="language-ts">interface ValidationResult&lt;T = any&gt; {
+  valid: boolean;                   // overall pass/fail
+  error: string | null;             // first error message, or null
+  errors: string[];                 // all messages (respects abortEarly)
+  details: ValidationIssue[];       // { path?, code?, message } per failure
+  value: T;                         // transformed / defaulted value
+  failedOver?: boolean;             // present only when failover() substituted
+}
+
+interface ValidationIssue {
+  path?: string;   // e.g. 'user.email', 'items[0].name'
+  code?: string;   // rule name, e.g. 'email', 'min', 'custom'
+  message: string;
+}
+</code></pre>
+<p><strong>Why a uniform shape matters</strong></p>
+<ul>
+<li>UI code, API handlers, tests and loggers all read the same object — no <code>if (result instanceof ZodError)</code> branching.</li>
+<li><code>details</code> is always an array — never <code>undefined</code> — so <code>result.details.map(...)</code> is safe.</li>
+<li><code>failedOver</code> is the only optional key; when absent, no failover happened.</li>
+</ul>
+<p>See <a href="errors.html">Errors</a> for a complete reference including every error code.</p>
+
+<h2 id="sync-first-async-when-needed">Sync first, async when needed</h2>
+<p><code>validate()</code> is <strong>synchronous</strong> and covers the overwhelming majority of rules. It throws if the schema contains an <strong>async rule</strong> (<code>.external()</code> or an async <code>.custom()</code>):</p>
+<pre><code class="language-js">V.string().custom(async () =&gt; true).validate('x');   // throws /Async/
+</code></pre>
+<p>For such schemas use <code>validateAsync()</code>:</p>
+<pre><code class="language-js">await V.string().external(async (v) =&gt; !(await taken(v))).validateAsync('a@b.co');
+</code></pre>
+<table>
+<thead>
+<tr><th>Case</th><th>Method</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td>Pure format/length/type rules</td><td><code>validate()</code></td><td>No I/O — a synchronous function call.</td></tr>
+<tr><td>Contains <code>.external()</code> or async <code>.custom()</code></td><td><code>validateAsync()</code></td><td>Returns a Promise that resolves to the usual result shape.</td></tr>
+<tr><td>Framework adapter, sync UI hook</td><td>adapter's <code>validate</code> / <code>set</code></td><td>Async rules are skipped in the sync path; the async accessor resolves them.</td></tr>
+<tr><td>Server code that <em>might</em> contain async rules</td><td><code>validateAsync()</code></td><td>Safe default — the Promise path works for both sync and async schemas.</td></tr>
+</tbody>
+</table>
+
+<h3 id="the-external-rules-contract">The external rules contract</h3>
+<ul>
+<li><code>.external(fn)</code> runs <strong>only after every other rule passes</strong>. Cheap synchronous rules reject bad input before any network call.</li>
+<li><code>.custom(fn)</code> runs <strong>inline</strong> during rule evaluation. If <code>fn</code> is async, the schema becomes async.</li>
+<li>A custom rule may return <code>true</code> (pass), <code>false</code> (fail with the default message), a <strong>string</strong> (fail with that string as the message), or a <strong>Promise</strong> of any of those.</li>
+</ul>
+<pre><code class="language-js">const username = V.string()
+  .required().min(3).alphanum()
+  .external(async (v) =&gt; !(await api.usernameTaken(v)));
+
+await username.validateAsync('ada');   // 1 network call — and only if 'ada' is alphanumeric ≥3 chars
+await username.validateAsync('a');     // 0 network calls — fails min(3) first
+</code></pre>
+
+<h2 id="two-integration-layers">Two integration layers</h2>
+<p>Valcore separates <strong>framework primitives</strong> (Layer 1) from <strong>library-specific helpers</strong> (Layer 2).</p>
+
+<h3 id="layer-1-framework-adapters">Layer 1 — framework adapters</h3>
+<p>One per ecosystem. Each wraps a schema with the framework's reactivity model:</p>
+<table>
+<thead>
+<tr><th>Adapter</th><th>Primitive you pass</th><th>What you get</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.forVue(schema, ref, opts)</code></td><td>a Vue <code>ref</code></td><td>computed getters + <code>rules</code> array for Quasar/Vuetify</td></tr>
+<tr><td><code>V.forReact(schema, value, opts)</code></td><td>current state value</td><td><code>onChange</code>, <code>onBlur</code>, <code>inputProps</code>, <code>errorProps</code></td></tr>
+<tr><td><code>V.forSvelte(schema, opts)</code></td><td>—</td><td>a writable store (<code>subscribe</code>, <code>set</code>, <code>update</code>, <code>setAsync</code>)</td></tr>
+<tr><td><code>V.forSolid(schema, signal, opts)</code></td><td>a <code>[getter, setter]</code> pair</td><td>reactive accessors + <code>inputProps()</code> / <code>errorProps()</code> functions</td></tr>
+<tr><td><code>V.forAngular(schema, opts)</code></td><td>—</td><td><code>validatorFn()</code>, <code>groupValidatorFn()</code>, <code>validateAsync()</code></td></tr>
+<tr><td><code>V.forAlpine(schema, opts)</code></td><td>—</td><td><code>xData(initial)</code>, <code>xModel()</code></td></tr>
+<tr><td><code>V.forVanilla(schema, el, opts)</code></td><td>an <code>HTMLInputElement</code></td><td>listeners, <code>aria-invalid</code>, error span</td></tr>
+<tr><td><code>V.bind(schema, opts)</code></td><td><code>{ value, label }</code></td><td>framework-agnostic controller</td></tr>
+<tr><td><code>V.adapter(schema, value, opts)</code></td><td>—</td><td>auto-detects the framework via <code>V.detectFramework()</code></td></tr>
+</tbody>
+</table>
+<p>Every adapter exposes the same minimal surface: <code>error</code>, <code>errors</code>, <code>valid</code>, <code>validate(v)</code>, <code>validateAsync(v)</code>. See <a href="frameworks.html">Frameworks</a>.</p>
+
+<h3 id="layer-2-named-integrations">Layer 2 — named integrations</h3>
+<p>Thin wrappers around Layer 1 that produce the exact props a library expects. Every integration is a single function call:</p>
+<pre><code class="language-js">V.quasar(schema, ref)       // → { rules, error, inputProps: { error, 'error-message' } }
+V.vuetify(schema, ref)      // → { rules, inputProps: { error, 'error-messages': [] } }
+V.mui(schema, value)        // → { onChange, onBlur, inputProps: { error, helperText } }
+V.shadcn(schema, value)     // → { onChange, onBlur, inputProps: { className } }
+V.express(schema, opts)     // → middleware
+V.fastify(schema, opts)     // → preHandler hook
+V.hono(schema, opts)        // → middleware
+V.nest(schema, opts)        // → pipe factory
+</code></pre>
+<p>Full list in <a href="frameworks.html#named-integrations">Frameworks</a>.</p>
+
+<h2 id="three-builds-zero-dependencies">Three builds, zero dependencies</h2>
+<table>
+<thead>
+<tr><th>Build</th><th>Entry</th><th>Source</th><th>Use it when</th></tr>
+</thead>
+<tbody>
+<tr><td>Chainable (ESM)</td><td><code>valcore</code> (import)</td><td><code>src/index.js</code></td><td>Modern bundlers, Node with <code>"type": "module"</code>.</td></tr>
+<tr><td>Chainable (CJS)</td><td><code>valcore</code> (require)</td><td><code>build/validator.cjs</code></td><td>Older Node, scripts, CJS projects.</td></tr>
+<tr><td>Chainable (UMD)</td><td><code>valcore</code> (browser)</td><td><code>build/validator.umd.js</code></td><td><code>&lt;script src=…&gt;</code> — exposes <code>window.V</code>.</td></tr>
+<tr><td>Mini</td><td><code>valcore/mini</code></td><td><code>src/mini.js</code> / <code>build/mini.cjs</code></td><td>Bundle size is the first constraint.</td></tr>
+<tr><td>AOT-compiled</td><td><code>schema.compile()</code></td><td>runtime codegen</td><td>Hot paths — 2–5× faster on repeated validation.</td></tr>
+</tbody>
+</table>
+<p><strong>Zero dependencies</strong> — the <code>dependencies</code> field in <code>package.json</code> is <code>{}</code>. The only <code>devDependencies</code> are <code>esbuild</code> (build) and <code>typescript</code> (type checks).</p>
+
+<h2 id="the-lifecycle-of-a-validation">The lifecycle of a validation</h2>
+<pre><code class="language-js">const schema = V.object({
+  email: V.string().trim().lowercase().required().email(),
+  age:   V.number().integer().min(18).default(18),
+}).abortEarly(false);
+
+const result = schema.validate({ email: '  TEST@EXAMPLE.COM  ' });
+</code></pre>
+<p><strong>Step by step</strong></p>
+<ol>
+<li><strong>Read the input</strong> — <code>{ email: '  TEST@EXAMPLE.COM  ' }</code>. Missing <code>age</code>.</li>
+<li><strong>Walk the shape</strong> — for each field, run its chain.</li>
+<li><strong>Transforms</strong> — <code>trim()</code> → <code>'TEST@EXAMPLE.COM'</code>; <code>lowercase()</code> → <code>'test@example.com'</code>.</li>
+<li><strong>Defaults</strong> — <code>age</code> missing → <code>18</code> (applied before the rules on that field).</li>
+<li><strong>Rules in order</strong> — <code>required()</code>, <code>email()</code>, <code>integer()</code>, <code>min(18)</code>.</li>
+<li><strong>Collect</strong> — because <code>abortEarly(false)</code>, failures accumulate in <code>details</code> and <code>errors</code>.</li>
+<li><strong>Return</strong> — <code>{ valid, error, errors, details, value }</code>; <code>value</code> is the transformed/defaulted object.</li>
+<li><strong>Failover</strong> — if the schema has <code>.failover()</code> and any failure occurred, return <code>{ valid: true, value: failoverValue, failedOver: true }</code> instead.</li>
+</ol>
+<p><strong>What the result looks like</strong> when the input is valid:</p>
+<pre><code class="language-js">{
+  valid: true,
+  error: null,
+  errors: [],
+  details: [],
+  value: { email: 'test@example.com', age: 18 },
+}
+</code></pre>
+
+<h2 id="common-concepts-you-will-see-again">Common concepts you will see again</h2>
+<table>
+<thead>
+<tr><th>Term</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Rule</strong></td><td>One check inside a chain: <code>.min(3)</code>, <code>.email()</code>, <code>.custom(fn)</code>. Stored as <code>{ name, fn, meta }</code>.</td></tr>
+<tr><td><strong>Transform</strong></td><td><code>.transform(fn)</code>, <code>.trim()</code>, <code>.lowercase()</code>, <code>.uppercase()</code>. Runs <strong>before</strong> the rules.</td></tr>
+<tr><td><strong>Default</strong></td><td><code>.default(value | fn)</code>. Applied when the field is missing.</td></tr>
+<tr><td><strong>Failover</strong></td><td><code>.failover(value)</code>. Substitutes a value when validation <strong>fails</strong>; sets <code>failedOver: true</code>.</td></tr>
+<tr><td><strong>Ref</strong></td><td><code>V.ref('path')</code>. A deferred lookup to a sibling (or context) field, resolved at validate time.</td></tr>
+<tr><td><strong>Adapter</strong></td><td>Framework-agnostic field controller: <code>V.bind</code> / <code>V.forVue</code> / etc.</td></tr>
+<tr><td><strong>Integration</strong></td><td>A thin wrapper over an adapter that produces library-specific props.</td></tr>
+<tr><td><strong>Standard Schema</strong></td><td><code>schema['~standard'].validate(v)</code> — the spec both tRPC and TanStack Form consume.</td></tr>
+<tr><td><strong>AOT compile</strong></td><td><code>.compile()</code>. Generates a specialised validator function.</td></tr>
+<tr><td><strong>Locale</strong></td><td>A pack of message templates; the active one resolves built-in messages.</td></tr>
+</tbody>
+</table>
+
+<div class="callout callout-info"><strong>Note</strong> Everything on this site is written for <strong>Valcore 1.1.0</strong>.</div>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

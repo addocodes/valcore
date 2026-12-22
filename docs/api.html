@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference &amp; cheatsheet · Valcore</title>
+<meta name="description" content="Every chainable and the complete validator cheatsheet.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>API reference &amp; cheatsheet</h1>
+<p class="subtitle">Every chainable and the complete validator cheatsheet.</p>
+
+<h2 id="common-chainables-all-types">Common chainables (all types)</h2>
+
+<h3 id="full-chaining-example">Full chaining example</h3>
+<pre><code class="language-js">const schema = V.string()
+  .required('Email is required')
+  .allowEmptyString()
+  .allowNull()
+  .default('anonymous@example.com')
+  .failover('invalid@example.com')
+  .transform((v) =&gt; typeof v === 'string' ? v.trim() : v)
+  .when('role', {
+    is: 'admin',
+    then: (s) =&gt; s.valid('admin@example.com'),
+    otherwise: (s) =&gt; s,
+  })
+  .whenContext(
+    (ctx) =&gt; ctx?.isAdmin === true,
+    {
+      then: (s) =&gt; s.required().min(10),
+      otherwise: (s) =&gt; s.optional(),
+    }
+  )
+  .custom((v) =&gt; v !== 'banned@example.com' || 'That email is banned')
+  .external(async (v) =&gt; !(await isEmailTaken(v)))
+  .label('Email')
+  .errorCode('EMAIL_INVALID')
+  .abortEarly(false);
+
+const result = schema.validate('  test@example.com  ');
+const asyncResult = await schema.validateAsync('  test@example.com  ');
+
+schema.isValid('test@example.com');
+await schema.isValidAsync('test@example.com');
+</code></pre>
+
+<h3 id="method-table-common">Method table — common chainables</h3>
+<table>
+<thead>
+<tr><th>Method</th><th>Signature</th><th>Description</th><th>Returns</th><th>Example</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.required(msg?)</code></td><td><code>(msg?: string) =&gt; this</code></td><td>Field must be present and non-empty</td><td><code>this</code></td><td><code>V.string().required().validate('').valid === false</code></td><td>Rejects <code>''</code>, <code>null</code>, <code>undefined</code></td></tr>
+<tr><td><code>.optional()</code></td><td><code>() =&gt; this</code></td><td>Field may be missing or empty</td><td><code>this</code></td><td><code>V.string().optional().validate(undefined).valid</code></td><td>Reverses <code>.required()</code></td></tr>
+<tr><td><code>.default(v | fn)</code></td><td><code>(v: any | (() =&gt; any)) =&gt; this</code></td><td>Value applied when the field is missing</td><td><code>this</code></td><td><code>V.string().default('x').validate(undefined).value === 'x'</code></td><td>Function is called each time</td></tr>
+<tr><td><code>.failover(v)</code></td><td><code>(v: any) =&gt; this</code></td><td>Substitute on validation failure (<code>failedOver: true</code>)</td><td><code>this</code></td><td><code>V.number().min(100).failover(0).validate(50).value === 0</code></td><td>Forces <code>valid: true</code></td></tr>
+<tr><td><code>.label(name)</code></td><td><code>(name: string) =&gt; this</code></td><td>Human-readable name used in messages</td><td><code>this</code></td><td><code>V.string().required().label('Email').validate('').error === 'Email is required'</code></td><td>—</td></tr>
+<tr><td><code>.allowNull()</code></td><td><code>() =&gt; this</code></td><td>Treat <code>null</code> as valid</td><td><code>this</code></td><td><code>V.string().required().allowNull().validate(null).valid</code></td><td>—</td></tr>
+<tr><td><code>.allowEmptyString()</code></td><td><code>() =&gt; this</code></td><td>Treat <code>''</code> as valid even when required</td><td><code>this</code></td><td><code>V.string().required().allowEmptyString().validate('').valid</code></td><td>—</td></tr>
+<tr><td><code>.abortEarly(false)</code></td><td><code>(b?: boolean) =&gt; this</code></td><td>Collect all errors instead of stopping at the first</td><td><code>this</code></td><td><code>V.object({…}).abortEarly(false).validate({}).errors.length</code></td><td>Default: <code>true</code></td></tr>
+<tr><td><code>.errorCode(code)</code></td><td><code>(code: string) =&gt; this</code></td><td>Tag the schema for custom error mapping</td><td><code>this</code></td><td><code>V.string().required().errorCode('EMAIL_INVALID')</code></td><td>—</td></tr>
+<tr><td><code>.custom(fn, msg?)</code></td><td><code>(fn: (v, ctx) =&gt; true | false | string | Promise&lt;…&gt;, msg?: string) =&gt; this</code></td><td>Custom rule — returns <code>true</code>, <code>false</code>, a string, or Promise</td><td><code>this</code></td><td><code>V.string().custom((v) =&gt; v !== 'bad' || 'No')</code></td><td>Runs inline</td></tr>
+<tr><td><code>.external(fn)</code></td><td><code>(fn: async (v) =&gt; true | false | string) =&gt; this</code></td><td>Async-only rule — runs after all other rules pass</td><td><code>this</code></td><td><code>V.string().external(async (v) =&gt; !(await taken(v)))</code></td><td>Makes the schema async</td></tr>
+<tr><td><code>.transform(fn)</code></td><td><code>(fn: (v) =&gt; any) =&gt; this</code></td><td>Transform the value before validation</td><td><code>this</code></td><td><code>V.string().transform((v) =&gt; v.trim()).validate('  hi  ').value === 'hi'</code></td><td>Runs before rules</td></tr>
+<tr><td><code>.when(ref, opts)</code></td><td><code>(ref: string, opts: { is?, not?, then, otherwise? }) =&gt; this</code></td><td>Conditional rules based on a sibling field</td><td><code>this</code></td><td><code>V.string().when('type', { is: 'company', then: (s) =&gt; s.required() })</code></td><td>—</td></tr>
+<tr><td><code>.whenContext(fn, opts)</code></td><td><code>(fn: (ctx) =&gt; boolean, opts: { then, otherwise? }) =&gt; this</code></td><td>Conditional rules based on <code>ctx.context</code></td><td><code>this</code></td><td><code>V.number().whenContext((c) =&gt; c?.isAdmin, { then: (s) =&gt; s.min(1), otherwise: (s) =&gt; s.max(1000) })</code></td><td>—</td></tr>
+<tr><td><code>.compile()</code></td><td><code>() =&gt; this (compiled)</code></td><td>AOT-compile into a specialized validator function</td><td>compiled schema</td><td><code>V.object({…}).compile()</code></td><td>Memoized</td></tr>
+<tr><td><code>.toJSONSchema()</code></td><td><code>() =&gt; Record&lt;string, unknown&gt;</code></td><td>Produce a JSON Schema object</td><td>object</td><td><code>V.string().required().email().toJSONSchema()</code></td><td>See Interop</td></tr>
+<tr><td><code>.validate(v, ctx?)</code></td><td><code>(v: any, ctx?: { context?: any }) =&gt; ValidationResult</code></td><td>Sync validation</td><td>result</td><td><code>schema.validate('x')</code></td><td>Throws on async rules</td></tr>
+<tr><td><code>.validateAsync(v, ctx?)</code></td><td><code>async (v: any, ctx?: { context?: any }) =&gt; Promise&lt;ValidationResult&gt;</code></td><td>Async validation</td><td>Promise&lt;result&gt;</td><td><code>await schema.validateAsync('x')</code></td><td>—</td></tr>
+<tr><td><code>.isValid(v)</code></td><td><code>(v: any) =&gt; boolean</code></td><td>Boolean shortcut</td><td>boolean</td><td><code>schema.isValid('x')</code></td><td>—</td></tr>
+<tr><td><code>.isValidAsync(v)</code></td><td><code>async (v: any) =&gt; Promise&lt;boolean&gt;</code></td><td>Async boolean shortcut</td><td>Promise&lt;boolean&gt;</td><td><code>await schema.isValidAsync('x')</code></td><td>—</td></tr>
+</tbody>
+</table>
+
+<h2 id="factories">Factories</h2>
+<table>
+<thead>
+<tr><th>Call</th><th>Type</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.string()</code></td><td><code>StringSchema</code></td><td>String validator</td></tr>
+<tr><td><code>V.number()</code></td><td><code>NumberSchema</code></td><td>Number validator</td></tr>
+<tr><td><code>V.boolean()</code></td><td><code>BooleanSchema</code></td><td>Boolean validator</td></tr>
+<tr><td><code>V.date()</code></td><td><code>DateSchema</code></td><td>Date validator</td></tr>
+<tr><td><code>V.array()</code></td><td><code>ArraySchema</code></td><td>Array validator</td></tr>
+<tr><td><code>V.object({...})</code></td><td><code>ObjectSchema</code></td><td>Object validator</td></tr>
+<tr><td><code>V.alternatives()</code></td><td><code>AlternativesSchema</code></td><td>Accepts any of several schemas</td></tr>
+<tr><td><code>V.any()</code></td><td><code>AnySchema</code></td><td>Accepts nearly anything</td></tr>
+<tr><td><code>V.ref(path)</code></td><td><code>Ref</code></td><td>Cross-field reference</td></tr>
+</tbody>
+</table>
+
+<h2 id="helpers">Helpers</h2>
+<table>
+<thead>
+<tr><th>Call</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.rule(schema)</code></td><td><code>(val) =&gt; true | string</code></td></tr>
+<tr><td><code>V.rules(schema)</code></td><td><code>[(val) =&gt; true | string]</code></td></tr>
+<tr><td><code>V.ruleAsync(schema)</code></td><td><code>async (val) =&gt; true | string</code></td></tr>
+<tr><td><code>V.rulesAsync(schema)</code></td><td><code>[async (val) =&gt; true | string]</code></td></tr>
+<tr><td><code>V.assert(schema, val)</code></td><td>Value (throws on invalid)</td></tr>
+<tr><td><code>V.assertAsync(schema, val)</code></td><td>Promise&lt;value&gt;</td></tr>
+<tr><td><code>V.prettifyError(result)</code></td><td>Multi-line string</td></tr>
+<tr><td><code>V.setLocale(name)</code></td><td>Switch locale</td></tr>
+<tr><td><code>V.addLocale(name, msgs)</code></td><td>Register locale</td></tr>
+</tbody>
+</table>
+
+<h2 id="layer-1-adapters">Layer 1 adapters</h2>
+<table>
+<thead>
+<tr><th>Call</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.bind(schema, opts)</code></td><td>Framework-agnostic</td></tr>
+<tr><td><code>V.forVue(schema, ref, opts)</code></td><td>Vue 3</td></tr>
+<tr><td><code>V.forReact(schema, val, opts)</code></td><td>React</td></tr>
+<tr><td><code>V.forSvelte(schema, opts)</code></td><td>Svelte</td></tr>
+<tr><td><code>V.forSolid(schema, signal, opts)</code></td><td>Solid</td></tr>
+<tr><td><code>V.forAngular(schema, opts)</code></td><td>Angular</td></tr>
+<tr><td><code>V.forAlpine(schema, opts)</code></td><td>Alpine.js</td></tr>
+<tr><td><code>V.forVanilla(schema, el)</code></td><td>Vanilla HTML</td></tr>
+<tr><td><code>V.adapter(schema, val, opts)</code></td><td>Auto-detect</td></tr>
+<tr><td><code>V.detectFramework(scope?)</code></td><td>Heuristic detection</td></tr>
+</tbody>
+</table>
+
+<h2 id="layer-2-integrations-frontend">Layer 2 integrations — frontend</h2>
+<table>
+<thead>
+<tr><th>Call</th><th>UI library</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.quasar</code>, <code>V.vuetify</code>, <code>V.primevue</code>, <code>V.elementPlus</code>, <code>V.nuxtUI</code>, <code>V.antDesignVue</code>, <code>V.rekaUI</code></td><td>Vue 3</td></tr>
+<tr><td><code>V.mui</code>, <code>V.shadcn</code>, <code>V.mantine</code>, <code>V.chakra</code>, <code>V.antd</code>, <code>V.headlessUI</code>, <code>V.radix</code>, <code>V.reactBootstrap</code></td><td>React</td></tr>
+<tr><td><code>V.angularMaterial</code>, <code>V.primeNG</code>, <code>V.ngZorro</code>, <code>V.angularCDK</code></td><td>Angular</td></tr>
+<tr><td><code>V.shadcnSvelte</code>, <code>V.skeleton</code>, <code>V.flowbiteSvelte</code>, <code>V.bitsUI</code></td><td>Svelte</td></tr>
+<tr><td><code>V.parkUI</code>, <code>V.kobalte</code>, <code>V.corvu</code>, <code>V.suid</code></td><td>Solid</td></tr>
+<tr><td><code>V.forPreact</code>, <code>V.alpine</code>, <code>V.vanilla</code></td><td>Other</td></tr>
+</tbody>
+</table>
+
+<h2 id="layer-2-integrations-backend">Layer 2 integrations — backend</h2>
+<table>
+<thead>
+<tr><th>Call</th><th>Framework</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.express</code></td><td>Express</td></tr>
+<tr><td><code>V.fastify</code></td><td>Fastify</td></tr>
+<tr><td><code>V.hono</code></td><td>Hono</td></tr>
+<tr><td><code>V.koa</code></td><td>Koa</td></tr>
+<tr><td><code>V.nest</code></td><td>NestJS</td></tr>
+<tr><td><code>V.next</code></td><td>Next.js</td></tr>
+<tr><td><code>V.remix</code></td><td>Remix</td></tr>
+<tr><td><code>V.nuxt</code></td><td>Nuxt</td></tr>
+<tr><td><code>V.deno</code></td><td>Deno</td></tr>
+<tr><td><code>V.bun</code></td><td>Bun</td></tr>
+</tbody>
+</table>
+
+<h2 id="new-in-11">New in 1.1</h2>
+<table>
+<thead>
+<tr><th>Call</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>schema.compile()</code></td><td>AOT-compile validator</td></tr>
+<tr><td><code>schema.toJSONSchema()</code></td><td>JSON Schema output</td></tr>
+<tr><td><code>schema['~standard']</code></td><td>Standard Schema interface</td></tr>
+<tr><td><code>schema.whenContext(fn, opts)</code></td><td>Runtime-context conditional</td></tr>
+<tr><td><code>V.Infer&lt;typeof schema&gt;</code></td><td>Type inference</td></tr>
+<tr><td><code>valcore/mini</code></td><td>Functional tree-shakable build</td></tr>
+<tr><td><code>valcore/locales/&lt;code&gt;</code></td><td>Per-locale import</td></tr>
+</tbody>
+</table>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

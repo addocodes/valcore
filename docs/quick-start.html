@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick start · Valcore</title>
+<meta name="description" content="Validate your first value, read the result and validate a whole form.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Quick start</h1>
+<p class="subtitle">Validate your first value, read the result and validate a whole form.</p>
+
+<p>This page walks through the three things you will do most: validate one value, understand the result object and validate an object with several fields.</p>
+
+<h2 id="1-validate-a-single-value">1. Validate a single value</h2>
+<p>Every schema starts from a factory such as <code>V.string()</code> and gains rules as you chain methods. Rules run in the order you write them.</p>
+<pre><code class="language-js">import V from 'valcore';
+
+const emailSchema = V.string()
+  .required('Email is required')
+  .email('Please enter a valid email')
+  .label('Email');
+
+const result = emailSchema.validate('test@example.com');
+// { valid: true, error: null, errors: [], details: [], value: 'test@example.com' }
+</code></pre>
+<p>Here <code>required()</code> rejects empty input, <code>email()</code> checks the format and <code>label()</code> gives the field a human name for default messages. Passing a string to a rule overrides that rule's message. The schema is a plain object you can store in a variable and reuse for every value you validate.</p>
+
+<h2 id="2-read-the-result">2. Read the result</h2>
+<p><code>validate()</code> does not throw when the value is invalid. It always returns an object with the same shape, so you decide what to do by looking at one or two of its properties. The table lists them all, and the scenarios below show when each one is the right tool.</p>
+<table>
+<thead>
+<tr><th>Property</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>valid</code></td><td><code>true</code> when every rule passed</td></tr>
+<tr><td><code>error</code></td><td>The first error message, or <code>null</code></td></tr>
+<tr><td><code>errors</code></td><td>Every error message (all of them when <code>abortEarly(false)</code>)</td></tr>
+<tr><td><code>details</code></td><td><code>{ path?, code?, message }</code> for each failure, for mapping errors to fields</td></tr>
+<tr><td><code>value</code></td><td>The value after <code>transform()</code> and <code>default()</code> have run</td></tr>
+<tr><td><code>failedOver</code></td><td>Present and <code>true</code> when <code>failover()</code> replaced an invalid value</td></tr>
+</tbody>
+</table>
+
+<h3 id="scenario-a-a-quick-passfail-decision">Scenario A: a quick pass/fail decision</h3>
+<p>You only need to know whether to continue. Check <code>valid</code>:</p>
+<pre><code class="language-js">const result = V.string().required().email().validate(input);
+if (!result.valid) return;   // stop here, the value is not usable
+</code></pre>
+
+<h3 id="scenario-b-one-message-under-an-input">Scenario B: one message under an input</h3>
+<p>A text field shows one short hint. Use <code>error</code>, which is the first message or <code>null</code>:</p>
+<pre><code class="language-js">const { error } = V.string().required().email().label('Email').validate('');
+// error === 'Email is required'
+showUnderInput(error);       // show nothing when error is null
+</code></pre>
+
+<h3 id="scenario-c-a-list-of-everything-that-is-wrong">Scenario C: a list of everything that is wrong</h3>
+<p>A banner or toast lists every problem. Turn off early abort and read <code>errors</code>:</p>
+<pre><code class="language-js">const r = V.object({
+  email: V.string().required().email(),
+  name:  V.string().required(),
+}).abortEarly(false).validate({});
+// r.errors -&gt; two messages, one per field
+r.errors.forEach(addToast);
+</code></pre>
+
+<h3 id="scenario-d-red-borders-on-exactly-the-right-fields">Scenario D: red borders on exactly the right fields</h3>
+<p>You need to know <em>which</em> field failed. Use <code>details[].path</code>:</p>
+<pre><code class="language-js">const bad = new Set(r.details.map((d) =&gt; d.path));
+bad.has('email');  // true  -&gt; mark the email input red
+</code></pre>
+
+<h3 id="scenario-e-save-the-cleaned-data">Scenario E: save the cleaned data</h3>
+<p>Valid data may have been trimmed or filled with defaults. Save <code>value</code>, not the raw input:</p>
+<pre><code class="language-js">const clean = V.string().trim().lowercase().validate('  ADA@Example.COM ');
+save(clean.value);           // 'ada@example.com'
+</code></pre>
+
+<h3 id="scenario-f-a-fallback-was-used">Scenario F: a fallback was used</h3>
+<p>With <code>failover()</code> the result is valid but the value was replaced. <code>failedOver</code> tells you it happened:</p>
+<pre><code class="language-js">const r = V.number().min(100).failover(0).validate(50);
+// r.valid === true, r.value === 0, r.failedOver === true
+if (r.failedOver) console.warn('input replaced with fallback');
+</code></pre>
+<p>The full reference, including every error code and complete output examples, is on the <a href="errors.html">Errors</a> page.</p>
+
+<h2 id="3-validate-an-object">3. Validate an object</h2>
+<p>Real data has many fields. <code>V.object()</code> takes a shape of schemas and validates them together, reporting each failing field's path.</p>
+<pre><code class="language-js">const signUp = V.object({
+  email:    V.string().required().email().label('Email'),
+  username: V.string().required().min(3).max(20).label('Username'),
+  age:      V.number().integer().min(18).label('Age'),
+}).abortEarly(false);
+
+const result = signUp.validate({ email: 'nope', username: 'a', age: 12 });
+console.log(result.details); // one entry per failing field, each with a path
+</code></pre>
+<p><code>abortEarly(false)</code> tells Valcore to keep going after the first failure, so the user sees every problem at once instead of fixing them one at a time. Each entry in <code>details</code> carries the field <code>path</code>, which maps straight onto your form state.</p>
+
+<h2 id="4-handle-async-checks">4. Handle async checks</h2>
+<p>Some rules need a network call. Add them with <code>.external()</code> and validate with <code>validateAsync()</code>:</p>
+<pre><code class="language-js">const username = V.string().required().min(3)
+  .external(async (v) =&gt; !(await api.usernameTaken(v)));
+
+const r = await username.validateAsync('ada');
+</code></pre>
+<p><code>.external()</code> runs after all other rules pass, so malformed input never reaches your API. Calling sync <code>validate()</code> on a schema with async rules throws, so always pair them with <code>validateAsync()</code>.</p>
+
+<h2 id="5-use-a-framework-adapter">5. Use a framework adapter</h2>
+<p>Once the basics work, the framework adapters remove the wiring. Pick one:</p>
+
+<h3 id="vue-3">Vue 3</h3>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+
+const email = ref('');
+const field = V.forVue(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input v-model=&quot;field.value&quot; :aria-invalid=&quot;!field.valid&quot; /&gt;
+  &lt;span v-if=&quot;field.error&quot; role=&quot;alert&quot;&gt;{{ field.error }}&lt;/span&gt;
+&lt;/template&gt;
+</code></pre>
+
+<h3 id="react">React</h3>
+<pre><code class="language-jsx">import { useState } from 'react';
+import V from 'valcore';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const field = V.forReact(V.string().required().email(), email, { onChange: setEmail, label: 'Email' });
+  return (
+    &lt;&gt;
+      &lt;input value={email} onChange={field.onChange} onBlur={field.onBlur} aria-invalid={!field.valid} /&gt;
+      {field.error &amp;&amp; &lt;span role=&quot;alert&quot;&gt;{field.error}&lt;/span&gt;}
+    &lt;/&gt;
+  );
+}
+</code></pre>
+
+<h3 id="svelte">Svelte</h3>
+<pre><code class="language-svelte">&lt;script&gt;
+  import V from 'valcore';
+  const email = V.forSvelte(V.string().required().email(), { value: '' });
+&lt;/script&gt;
+
+&lt;input on:input={(e) =&gt; email.set(e.target.value)} aria-invalid={!$email.valid} /&gt;
+{#if $email.error}&lt;span role=&quot;alert&quot;&gt;{$email.error}&lt;/span&gt;{/if}
+</code></pre>
+
+<h3 id="solid">Solid</h3>
+<pre><code class="language-jsx">import { createSignal, Show } from 'solid-js';
+import V from 'valcore';
+
+export function EmailField() {
+  const signal = createSignal('');
+  const field = V.forSolid(V.string().required().email(), signal);
+  return (
+    &lt;&gt;
+      &lt;input value={field.value} onInput={(e) =&gt; field.set(e.currentTarget.value)} /&gt;
+      &lt;Show when={field.error}&gt;&lt;span role=&quot;alert&quot;&gt;{field.error}&lt;/span&gt;&lt;/Show&gt;
+    &lt;/&gt;
+  );
+}
+</code></pre>
+
+<h3 id="angular">Angular</h3>
+<pre><code class="language-ts">import { FormControl } from '@angular/forms';
+import V from 'valcore';
+
+email = new FormControl('', [V.forAngular(V.string().required().email()).validatorFn()]);
+</code></pre>
+
+<p>Full guides for each framework live in the sidebar under <strong>Frontend</strong>.</p>
+
+<h2 id="6-read-details-instead-of-parsing-strings">6. Read <code>details</code> instead of parsing strings</h2>
+<p>The single most useful habit when you need field-level errors: read <code>details[].path</code>.</p>
+<pre><code class="language-js">const r = V.object({
+  email: V.string().required().email(),
+  age:   V.number().integer().min(18),
+}).abortEarly(false).validate({ email: 'nope', age: 15 });
+
+const byField = Object.fromEntries(r.details.map((d) =&gt; [d.path, d.message]));
+// { email: 'Email must be a valid email', age: 'Age must be at least 18' }
+</code></pre>
+<p>Use <code>details[].code</code> for behaviour that must not depend on message wording:</p>
+<pre><code class="language-js">const isFormatError = r.details.some((d) =&gt; d.code === 'email');
+</code></pre>
+
+<h2 id="7-where-to-go-next">7. Where to go next</h2>
+<table>
+<thead>
+<tr><th>If you want to…</th><th>Read</th></tr>
+</thead>
+<tbody>
+<tr><td>Understand the mental model</td><td><a href="concepts.html">Core concepts</a></td></tr>
+<tr><td>Look up a method</td><td><a href="schema-types.html">Schema types</a> · <a href="api.html">API reference</a></td></tr>
+<tr><td>Handle refs, conditionals, async</td><td><a href="advanced-validation.html">Advanced validation</a></td></tr>
+<tr><td>Present errors well</td><td><a href="errors.html">Errors</a></td></tr>
+<tr><td>Wire a UI library</td><td><a href="frameworks.html">Frameworks</a> · <a href="vue.html">Vue</a> · <a href="react.html">React</a> · <a href="angular.html">Angular</a> · <a href="svelte.html">Svelte</a> · <a href="solid.html">Solid</a></td></tr>
+<tr><td>Validate requests server-side</td><td><a href="backend.html">Backend frameworks</a></td></tr>
+<tr><td>Start from a preset</td><td><a href="presets.html">Presets</a></td></tr>
+<tr><td>Optimise hot paths</td><td><a href="performance.html">Performance</a></td></tr>
+<tr><td>Emit JSON Schema or types</td><td><a href="interop.html">Interop &amp; types</a></td></tr>
+<tr><td>Localise messages</td><td><a href="i18n.html">Internationalization</a></td></tr>
+<tr><td>Diagnose a problem</td><td><a href="help.html">Help &amp; troubleshooting</a></td></tr>
+</tbody>
+</table>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

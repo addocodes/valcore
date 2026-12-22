@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend overview · Valcore</title>
+<meta name="description" content="Adapters and named integrations.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Frontend overview</h1>
+<p class="subtitle">Adapters and named integrations.</p>
+
+<h2 id="which-layer-do-i-need">Which layer do I need?</h2>
+<p>Valcore has <strong>two integration layers</strong>:</p>
+<table>
+<thead>
+<tr><th>Layer</th><th>What it does</th><th>Examples</th><th>Use when</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Layer 1 — Framework adapters</strong></td><td>Wraps a schema with the framework's reactivity model</td><td><code>V.forVue</code>, <code>V.forReact</code>, <code>V.forSvelte</code>, <code>V.forSolid</code>, <code>V.forAngular</code>, <code>V.forAlpine</code>, <code>V.forVanilla</code></td><td>You want the generic <code>error</code> / <code>valid</code> / <code>inputProps</code> shape, or you use a UI library without a dedicated helper.</td></tr>
+<tr><td><strong>Layer 2 — Named integrations</strong></td><td>A thin wrapper over Layer 1 that produces the <strong>exact props</strong> a UI library expects</td><td><code>V.quasar</code>, <code>V.vuetify</code>, <code>V.mui</code>, <code>V.shadcn</code>, <code>V.express</code>, <code>V.hono</code></td><td>You want copy-paste examples for a specific library.</td></tr>
+</tbody>
+</table>
+
+<h3 id="decision-tree">Decision tree</h3>
+<pre><code>What are you building?
+├── A Vue 3 app
+│   ├── Using Quasar / Vuetify / PrimeVue / Element Plus / Nuxt UI / Ant Design Vue / Reka → Layer 2
+│   └── Using plain inputs → Layer 1 (V.forVue)
+├── A React app
+│   ├── Using MUI / shadcn / Mantine / Chakra / Ant Design / Headless UI / Radix / React-Bootstrap → Layer 2
+│   └── Using plain inputs → Layer 1 (V.forReact)
+├── An Angular app
+│   ├── Using Material / PrimeNG / NG-ZORRO / CDK → Layer 2
+│   └── Using plain inputs → Layer 1 (V.forAngular)
+├── A Svelte app
+│   ├── Using shadcn-svelte / Skeleton / Flowbite / Bits UI → Layer 2
+│   └── Using plain inputs → Layer 1 (V.forSvelte)
+├── A Solid app
+│   ├── Using Park UI / Kobalte / corvu / SUID → Layer 2
+│   └── Using plain inputs → Layer 1 (V.forSolid)
+├── An Alpine or vanilla app → Layer 1 (V.forAlpine / V.forVanilla)
+└── A backend → Backend helpers (see Backend frameworks)
+</code></pre>
+
+<h2 id="every-adapters-surface">Every adapter's surface</h2>
+<p>All adapters expose the same minimal interface:</p>
+<table>
+<thead>
+<tr><th>Member</th><th>Type</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>error</code></td><td><code>string | null</code></td><td>First message</td></tr>
+<tr><td><code>errors</code></td><td><code>string[]</code></td><td>All messages</td></tr>
+<tr><td><code>valid</code></td><td><code>boolean</code></td><td>Pass/fail</td></tr>
+<tr><td><code>validate(v)</code></td><td><code>(v) =&gt; ValidationResult</code></td><td>Sync validate</td></tr>
+<tr><td><code>validateAsync(v)</code></td><td><code>(v) =&gt; Promise&lt;ValidationResult&gt;</code></td><td>Async validate</td></tr>
+</tbody>
+</table>
+<p>Plus, per adapter:</p>
+<table>
+<thead>
+<tr><th>Adapter</th><th>Extra members</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.forVue</code></td><td><code>value</code> (get/set), <code>rules</code> (array of rule functions), <code>inputProps</code>, <code>errorProps</code>, <code>check(v)</code></td></tr>
+<tr><td><code>V.forReact</code></td><td><code>state</code>, <code>onChange(e)</code>, <code>onBlur(e)</code>, <code>inputProps</code>, <code>errorProps</code></td></tr>
+<tr><td><code>V.forSvelte</code></td><td><code>subscribe(fn)</code>, <code>set(v)</code>, <code>update(fn)</code>, <code>setAsync(v)</code>, <code>inputProps</code> (getter)</td></tr>
+<tr><td><code>V.forSolid</code></td><td><code>value</code> (get/set), <code>set(v)</code>, <code>inputProps()</code>, <code>errorProps()</code></td></tr>
+<tr><td><code>V.forAngular</code></td><td><code>validatorFn()</code>, <code>groupValidatorFn()</code>, <code>validateAsync()</code> (returns <code>AsyncValidatorFn</code>)</td></tr>
+<tr><td><code>V.forAlpine</code></td><td><code>xData(initial)</code>, <code>xModel()</code></td></tr>
+<tr><td><code>V.forVanilla</code></td><td><code>destroy()</code></td></tr>
+<tr><td><code>V.bind</code></td><td><code>state</code>, <code>rule(v)</code>, <code>rules</code>, <code>inputProps</code>, <code>errorProps</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="the-inputprops-reactivity-caveat">The <code>inputProps</code> reactivity caveat</h2>
+<p><code>inputProps</code> is a <strong>snapshot</strong> in <code>V.bind</code>, <code>V.forReact</code>, and <code>V.forVue</code> (unless you pass <code>vue.computed</code>). It is <strong>live</strong> in <code>V.forSvelte</code> (getter) and <code>V.forSolid</code> (function).</p>
+<pre><code class="language-jsx">// ⚠️ Doesn't update as the user types
+const field = V.forReact(schema, email, { onChange: setEmail });
+&lt;TextField error={field.inputProps.error} helperText={field.inputProps.helperText} /&gt;
+
+// ✅ Reads the live getter each render
+&lt;TextField error={!!field.error} helperText={field.error} /&gt;
+</code></pre>
+<p>See each framework's page for the recommended pattern.</p>
+
+<h2 id="framework-adapters-layer-1">Framework adapters (Layer 1)</h2>
+<p>Valcore ships first-class <strong>framework primitives</strong> — one per ecosystem. Each returns a shape the framework's runtime understands; no framework is imported by the library itself.</p>
+<table>
+<thead>
+<tr><th>Adapter</th><th>What it returns</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.forVue(schema, ref, opts)</code></td><td>Vue 3 computed refs + <code>rules</code> for <code>&lt;q-input&gt;</code> / <code>&lt;v-text-field&gt;</code></td></tr>
+<tr><td><code>V.forReact(schema, value, opts)</code></td><td><code>onChange</code>, <code>onBlur</code>, <code>inputProps</code>, <code>errorProps</code></td></tr>
+<tr><td><code>V.forSvelte(schema, opts)</code></td><td>Writable store <code>{ subscribe, set, update, setAsync }</code></td></tr>
+<tr><td><code>V.forSolid(schema, signal, opts)</code></td><td>Reactive accessors + validation</td></tr>
+<tr><td><code>V.forAngular(schema, opts)</code></td><td><code>ValidatorFn</code> / <code>AsyncValidatorFn</code> / <code>groupValidatorFn</code></td></tr>
+<tr><td><code>V.forAlpine(schema, opts)</code></td><td><code>xData()</code>, <code>xModel()</code></td></tr>
+<tr><td><code>V.forVanilla(schema, el, opts)</code></td><td>Attaches listeners, sets <code>aria-invalid</code>, creates error span</td></tr>
+<tr><td><code>V.bind(schema, opts)</code></td><td>Framework-agnostic field controller</td></tr>
+<tr><td><code>V.adapter(schema, val, opts)</code></td><td>Auto-detects the running framework</td></tr>
+<tr><td><code>V.detectFramework(scope?)</code></td><td>Returns <code>'vue' | 'react' | 'svelte' | 'solid' | 'angular' | 'alpine' | 'vanilla'</code></td></tr>
+</tbody>
+</table>
+<p>Every adapter exposes: <code>error</code>, <code>errors</code>, <code>valid</code>, <code>validate(v)</code>, <code>validateAsync(v)</code>.</p>
+<div class="callout callout-info"><strong>Note</strong> <strong>Async-safe:</strong> every adapter tolerates async rules. Sync accessors skip the async rule; <code>validateAsync</code> and awaited <code>onChange</code> resolve it.</div>
+
+<h3 id="detectframework-caveat"><code>detectFramework</code> caveat</h3>
+<p><code>V.detectFramework()</code> is a heuristic on globals:</p>
+<ul>
+<li><code>__VUE__</code> or <code>__VUE_DEVTOOLS_GLOBAL_HOOK__</code> → <code>'vue'</code></li>
+<li><code>__REACT_DEVTOOLS_GLOBAL_HOOK__</code> → <code>'react'</code></li>
+<li><code>__SVELTE__</code> → <code>'svelte'</code></li>
+<li><code>__SOLID__</code> → <code>'solid'</code></li>
+<li><code>ng</code> → <code>'angular'</code></li>
+<li><code>Alpine</code> → <code>'alpine'</code></li>
+</ul>
+<p>In real apps, only Vue, React (via devtools), Angular and Alpine reliably set these globals. Svelte and Solid do not set <code>__SVELTE__</code> / <code>__SOLID__</code> — <code>V.adapter()</code> will fall through to <code>'vanilla'</code>. Pass <code>{ framework: 'svelte' }</code> explicitly if you rely on auto-detect.</p>
+
+<h2 id="named-integrations">Named integrations</h2>
+<p>Every UI library and every backend framework gets its own helper. These are thin wrappers around Layer 1 that produce the exact props, error shape, and ARIA attributes for that specific library.</p>
+
+<h3 id="frontend-ui-libraries">Frontend UI libraries</h3>
+<table>
+<thead>
+<tr><th>Ecosystem</th><th>UI library</th><th>Helper</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Vue 3</strong></td><td>Quasar</td><td><code>V.quasar(schema, ref)</code></td></tr>
+<tr><td><strong>Vue 3</strong></td><td>Vuetify</td><td><code>V.vuetify(schema, ref)</code></td></tr>
+<tr><td><strong>Vue 3</strong></td><td>PrimeVue</td><td><code>V.primevue(schema, ref)</code></td></tr>
+<tr><td><strong>Vue 3</strong></td><td>Element Plus</td><td><code>V.elementPlus(schema, ref)</code></td></tr>
+<tr><td><strong>Vue 3</strong></td><td>Nuxt UI</td><td><code>V.nuxtUI(schema, ref)</code></td></tr>
+<tr><td><strong>Vue 3</strong></td><td>Ant Design Vue</td><td><code>V.antDesignVue(schema, ref)</code></td></tr>
+<tr><td><strong>Vue 3</strong></td><td>Reka UI</td><td><code>V.rekaUI(schema, ref)</code></td></tr>
+<tr><td><strong>React</strong></td><td>MUI (Material UI)</td><td><code>V.mui(schema, value)</code></td></tr>
+<tr><td><strong>React</strong></td><td>shadcn/ui</td><td><code>V.shadcn(schema, value)</code></td></tr>
+<tr><td><strong>React</strong></td><td>Mantine</td><td><code>V.mantine(schema, value)</code></td></tr>
+<tr><td><strong>React</strong></td><td>Chakra UI</td><td><code>V.chakra(schema, value)</code></td></tr>
+<tr><td><strong>React</strong></td><td>Ant Design</td><td><code>V.antd(schema, value)</code></td></tr>
+<tr><td><strong>React</strong></td><td>Headless UI</td><td><code>V.headlessUI(schema, value)</code></td></tr>
+<tr><td><strong>React</strong></td><td>Radix UI</td><td><code>V.radix(schema, value)</code></td></tr>
+<tr><td><strong>React</strong></td><td>React-Bootstrap</td><td><code>V.reactBootstrap(schema, value)</code></td></tr>
+<tr><td><strong>Angular</strong></td><td>Angular Material</td><td><code>V.angularMaterial(schema)</code></td></tr>
+<tr><td><strong>Angular</strong></td><td>PrimeNG</td><td><code>V.primeNG(schema)</code></td></tr>
+<tr><td><strong>Angular</strong></td><td>NG-ZORRO</td><td><code>V.ngZorro(schema)</code></td></tr>
+<tr><td><strong>Angular</strong></td><td>Angular CDK</td><td><code>V.angularCDK(schema)</code></td></tr>
+<tr><td><strong>Svelte</strong></td><td>shadcn-svelte</td><td><code>V.shadcnSvelte(schema)</code></td></tr>
+<tr><td><strong>Svelte</strong></td><td>Skeleton UI</td><td><code>V.skeleton(schema)</code></td></tr>
+<tr><td><strong>Svelte</strong></td><td>Flowbite Svelte</td><td><code>V.flowbiteSvelte(schema)</code></td></tr>
+<tr><td><strong>Svelte</strong></td><td>Bits UI</td><td><code>V.bitsUI(schema)</code></td></tr>
+<tr><td><strong>Solid</strong></td><td>Park UI</td><td><code>V.parkUI(schema, signal)</code></td></tr>
+<tr><td><strong>Solid</strong></td><td>Kobalte</td><td><code>V.kobalte(schema, signal)</code></td></tr>
+<tr><td><strong>Solid</strong></td><td>corvu</td><td><code>V.corvu(schema, signal)</code></td></tr>
+<tr><td><strong>Solid</strong></td><td>SUID</td><td><code>V.suid(schema, signal)</code></td></tr>
+<tr><td><strong>Other</strong></td><td>Preact</td><td><code>V.forPreact(schema, value)</code></td></tr>
+<tr><td><strong>Other</strong></td><td>Alpine.js</td><td><code>V.alpine(schema)</code></td></tr>
+<tr><td><strong>Other</strong></td><td>Vanilla HTML</td><td><code>V.vanilla(schema, el)</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="backend-frameworks">Backend frameworks</h3>
+<table>
+<thead>
+<tr><th>Framework</th><th>Helper</th><th>What it returns</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Express</strong></td><td><code>V.express(schema, opts?)</code></td><td>Middleware for <code>req.body</code> (or <code>req.query</code> / <code>req.params</code>)</td></tr>
+<tr><td><strong>Fastify</strong></td><td><code>V.fastify(schema, opts?)</code></td><td><code>preHandler</code> hook</td></tr>
+<tr><td><strong>Hono</strong></td><td><code>V.hono(schema, opts?)</code></td><td>Middleware</td></tr>
+<tr><td><strong>Koa</strong></td><td><code>V.koa(schema, opts?)</code></td><td>Middleware</td></tr>
+<tr><td><strong>NestJS</strong></td><td><code>V.nest(schema, opts?)</code></td><td>Pipe factory</td></tr>
+<tr><td><strong>Next.js</strong></td><td><code>V.next(schema, handler, opts?)</code></td><td>Route handler wrapper (App Router)</td></tr>
+<tr><td><strong>Remix</strong></td><td><code>V.remix(schema, handler, opts?)</code></td><td>Action / loader helper</td></tr>
+<tr><td><strong>Nuxt</strong></td><td><code>V.nuxt(schema, handler, opts?)</code></td><td>Server route helper</td></tr>
+<tr><td><strong>Deno</strong></td><td><code>V.deno(schema)</code></td><td>Just the schema — call <code>.validateAsync</code> directly</td></tr>
+<tr><td><strong>Bun</strong></td><td><code>V.bun(schema)</code></td><td>Just the schema — call <code>.validateAsync</code> directly</td></tr>
+</tbody>
+</table>
+
+<h3 id="what-each-integration-exposes">What each integration exposes</h3>
+<table>
+<thead>
+<tr><th>Integration</th><th>Extra <code>inputProps</code> it adds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>quasar</code></td><td><code>error</code>, <code>error-message</code></td></tr>
+<tr><td><code>vuetify</code></td><td><code>error</code>, <code>error-messages[]</code></td></tr>
+<tr><td><code>primevue</code></td><td><code>invalid</code></td></tr>
+<tr><td><code>elementPlus</code></td><td><code>validate-event: false</code></td></tr>
+<tr><td><code>nuxtUI</code></td><td><code>color: 'red'</code>, <code>error</code></td></tr>
+<tr><td><code>antDesignVue</code></td><td><code>status: 'error'</code></td></tr>
+<tr><td><code>rekaUI</code></td><td>(base ARIA only)</td></tr>
+<tr><td><code>mui</code></td><td><code>error</code>, <code>helperText</code></td></tr>
+<tr><td><code>shadcn</code></td><td><code>className: 'border-red-500'</code></td></tr>
+<tr><td><code>mantine</code></td><td><code>error</code></td></tr>
+<tr><td><code>chakra</code></td><td><code>isInvalid</code> (v2 API — see <a href="react.html#chakra-ui">Chakra</a>)</td></tr>
+<tr><td><code>antd</code></td><td><code>status: 'error'</code></td></tr>
+<tr><td><code>headlessUI</code> / <code>radix</code> / <code>preact</code></td><td>(base ARIA only)</td></tr>
+<tr><td><code>reactBootstrap</code></td><td><code>isInvalid</code></td></tr>
+<tr><td><code>skeleton</code></td><td><code>invalid</code></td></tr>
+<tr><td><code>ngZorro</code></td><td><code>nzStatus: 'error'</code></td></tr>
+<tr><td><code>angularMaterial</code> / <code>primeNG</code> / <code>angularCDK</code></td><td>(validator-based — no <code>inputProps</code>)</td></tr>
+<tr><td><code>shadcnSvelte</code> / <code>flowbiteSvelte</code> / <code>bitsUI</code></td><td>(base ARIA only)</td></tr>
+<tr><td><code>parkUI</code> / <code>kobalte</code> / <code>corvu</code> / <code>suid</code></td><td>(base ARIA only)</td></tr>
+</tbody>
+</table>
+
+<h3 id="framework-pages">Framework pages</h3>
+<table>
+<thead>
+<tr><th>Framework</th><th>Page</th><th>UI libraries covered</th></tr>
+</thead>
+<tbody>
+<tr><td>Vue 3</td><td><a href="vue.html">Vue 3</a></td><td>Quasar, Vuetify, PrimeVue, Element Plus, Nuxt UI, Ant Design Vue, Reka UI</td></tr>
+<tr><td>React</td><td><a href="react.html">React</a></td><td>MUI, shadcn/ui, Mantine, Chakra UI, Ant Design, Headless UI, Radix UI, React-Bootstrap</td></tr>
+<tr><td>Angular</td><td><a href="angular.html">Angular</a></td><td>Material, PrimeNG, NG-ZORRO, CDK</td></tr>
+<tr><td>Svelte</td><td><a href="svelte.html">Svelte</a></td><td>shadcn-svelte, Skeleton UI, Flowbite Svelte, Bits UI</td></tr>
+<tr><td>Solid</td><td><a href="solid.html">Solid</a></td><td>Park UI, Kobalte, corvu, SUID</td></tr>
+<tr><td>Preact</td><td><a href="preact.html">Preact</a></td><td>—</td></tr>
+<tr><td>Alpine.js</td><td><a href="alpine.html">Alpine.js</a></td><td>—</td></tr>
+<tr><td>Vanilla</td><td><a href="vanilla.html">Vanilla JavaScript</a></td><td>—</td></tr>
+</tbody>
+</table>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

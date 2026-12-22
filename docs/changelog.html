@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog · Valcore</title>
+<meta name="description" content="Release history.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Changelog</h1>
+<p class="subtitle">Release history.</p>
+
+<p>All notable changes to Valcore are documented here. The format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+
+<hr />
+<h2 id="110--2026-12-20">[1.1.0] — 2026-12-20</h2>
+
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>AOT compile</strong> — <code>.compile()</code> now generates a specialized validator function via code generation, delivering a 2–5× speedup on hot schemas. Idempotent; memoized per schema instance.</li>
+<li><strong>Functional mini build</strong> — new <code>valcore/mini</code> entry point exports a stateless, tree-shakable API (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>date</code>, <code>array</code>, <code>object</code>, <code>any</code>, <code>pipe</code>, <code>toValidator</code>, and 22 composable rule operators). No classes. ~2 KB gzipped for a typical schema.</li>
+<li><strong>JSON Schema output</strong> — <code>.toJSONSchema()</code> on every schema produces a JSON Schema object. Also exposed as <code>schema['~standard'].jsonSchema</code>. Handles string/number/boolean/date/array/object types plus <code>format</code>, <code>pattern</code>, <code>minimum</code>/<code>maximum</code>, <code>minLength</code>/<code>maxLength</code>, <code>minItems</code>/<code>maxItems</code>, <code>required</code>, and <code>properties</code>.</li>
+<li><strong><code>whenContext(fn, opts)</code></strong> — conditional rules that depend on <code>ctx.context</code> at runtime. Perfect for role-based validation and feature flags.</li>
+<li><strong>Rich error details</strong> — <code>result.details</code> is always populated with <code>{ path?, code?, message }</code> per failure. Nested object paths are preserved with dot notation (<code>'user.email'</code>, <code>'form.address.city'</code>).</li>
+<li><strong><code>V.prettifyError(result)</code></strong> — returns a multi-line, human-readable string from any validation result. Available both as <code>V.prettifyError</code> and as a standalone export.</li>
+<li><strong>Type inference</strong> — <code>V.Infer&lt;typeof schema&gt;</code> produces the output type of any schema. Also exposed as <code>V.InferInput</code> and <code>V.InferOutput</code>. Works on object shapes, scalars, arrays, dates, and <code>any</code>. Handles <code>.default()</code> and <code>.transform()</code> correctly.</li>
+<li><strong>14 built-in locales</strong> — <code>en</code>, <code>es</code>, <code>fr</code>, <code>de</code>, <code>pt</code>, <code>it</code>, <code>nl</code>, <code>pl</code>, <code>tr</code>, <code>ar</code>, <code>hi</code>, <code>ja</code>, <code>ko</code>, <code>zh</code>. New per-locale import path: <code>valcore/locales/&lt;code&gt;</code> (e.g. <code>import { ja } from 'valcore/locales/ja'</code>).</li>
+<li><strong>Locale API</strong> — <code>V.setLocale(name)</code>, <code>V.getLocale()</code>, <code>V.addLocale(name, msgs)</code>, <code>V.getLocales()</code>, <code>V.config({ locale })</code>.</li>
+<li><strong>Standard Schema V1 compliance</strong> — every schema implements the Standard Schema interface (<code>~standard.validate</code>). Works with tRPC, TanStack Form, Hono, Fastify, and any spec-compliant consumer.</li>
+<li><strong>Layer 2 integrations</strong> — 40 named helpers for UI libraries and backend frameworks:
+<ul>
+<li><strong>Frontend (30)</strong> — <code>V.quasar</code>, <code>V.vuetify</code>, <code>V.primevue</code>, <code>V.elementPlus</code>, <code>V.nuxtUI</code>, <code>V.antDesignVue</code>, <code>V.rekaUI</code>, <code>V.mui</code>, <code>V.shadcn</code>, <code>V.mantine</code>, <code>V.chakra</code>, <code>V.antd</code>, <code>V.headlessUI</code>, <code>V.radix</code>, <code>V.reactBootstrap</code>, <code>V.angularMaterial</code>, <code>V.primeNG</code>, <code>V.ngZorro</code>, <code>V.angularCDK</code>, <code>V.shadcnSvelte</code>, <code>V.skeleton</code>, <code>V.flowbiteSvelte</code>, <code>V.bitsUI</code>, <code>V.parkUI</code>, <code>V.kobalte</code>, <code>V.corvu</code>, <code>V.suid</code>, <code>V.forPreact</code>, <code>V.alpine</code>, <code>V.vanilla</code>.</li>
+<li><strong>Backend (10)</strong> — <code>V.express</code>, <code>V.fastify</code>, <code>V.hono</code>, <code>V.koa</code>, <code>V.nest</code>, <code>V.next</code>, <code>V.remix</code>, <code>V.nuxt</code>, <code>V.deno</code>, <code>V.bun</code>.</li>
+</ul>
+</li>
+<li><strong>UI-specific prop helpers</strong> — each frontend integration produces the exact props shape its UI library expects: Quasar (<code>error</code> + <code>error-message</code>), Vuetify (<code>error</code> + <code>error-messages[]</code>), MUI (<code>error</code> + <code>helperText</code>), Chakra (<code>isInvalid</code>), Ant Design (<code>status</code>), shadcn (<code>className</code>), Skeleton (<code>invalid</code>), NG-ZORRO (<code>nzStatus</code>), and so on.</li>
+<li><strong>New test suites</strong> — <code>test-locales.mjs</code>, <code>test-standard-schema.mjs</code>, <code>test-compile.mjs</code>, <code>test-mini.mjs</code>, <code>test-json-schema.mjs</code>, <code>test-integrations.mjs</code> (79 integration tests across 40+ helpers).</li>
+<li><strong>New scripts</strong> — <code>build</code>, <code>stamp:year</code>, <code>test:integrations</code>, <code>test:locales</code>, <code>test:standard</code>, <code>test:compile</code>, <code>test:mini</code>, <code>test:json-schema</code>, <code>test:types</code>.</li>
+<li><strong>New exports</strong> — <code>"./mini"</code>, <code>"./locales"</code>, <code>"./locales/*"</code>, <code>"./integrations"</code>.</li>
+</ul>
+
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong>Build pipeline</strong> — switched from hand-maintained CJS/UMD builds to a single-source-of-truth ESM build compiled by <strong>esbuild</strong> (<code>scripts/build.mjs</code>). The <code>build/</code> directory is now generated at publish time and gitignored.</li>
+<li><strong>esbuild outputs</strong> — <code>build/validator.cjs</code>, <code>build/validator.umd.js</code>, <code>build/mini.cjs</code>, <code>build/esm/*.js</code> (granular ESM re-exports), <code>build/types/*.d.ts</code> (copied declarations).</li>
+<li><strong>CJS default export</strong> — <code>require('valcore')</code> now returns the <code>V</code> factory directly (esbuild footer rewrites <code>module.exports = module.exports.default</code>), matching the ergonomics of the old hand-written CJS build. <code>V.V === V</code> and <code>V.default === V</code> both hold.</li>
+<li><strong><code>ObjectSchema.validate</code> / <code>validateAsync</code></strong> — nested <code>details.path</code> is now preserved correctly. The previous implementation overwrote the child path with the outer key, losing the nested segment.</li>
+<li><strong><code>~standard</code> getter</strong> — the <code>jsonSchema</code> getter previously used <code>this</code> inside a nested getter (which resolved to the getter's host object, not the schema). Now captures <code>self</code> correctly.</li>
+<li><strong><code>toJsonSchema</code></strong> — reads rule metadata (<code>rule.meta</code>) instead of parsing <code>rule.fn.toString()</code>. This fixes <code>minimum</code> / <code>maximum</code> / <code>minLength</code> / <code>maxLength</code> extraction, since closure-captured bound values aren't visible in the function source.</li>
+<li><strong>Classes on <code>V</code></strong> — <code>V.Ref</code>, <code>V.Schema</code>, <code>V.StringSchema</code>, <code>V.NumberSchema</code>, <code>V.BooleanSchema</code>, <code>V.DateSchema</code>, <code>V.ArraySchema</code>, <code>V.ObjectSchema</code>, <code>V.AlternativesSchema</code>, <code>V.AnySchema</code> are now attached to <code>V</code> as properties so they survive the CJS default-export rewrite.</li>
+<li><strong><code>V.Infer</code> namespace</strong> — added <code>export declare namespace V { ... }</code> in <code>src/index.d.ts</code> so <code>V.Infer&lt;typeof schema&gt;</code> works alongside <code>import V from 'valcore'</code> (previously only the named-export <code>Infer&lt;typeof schema&gt;</code> worked).</li>
+<li><strong><code>package.json</code> <code>exports</code> condition order</strong> — reordered to <code>types</code> → <code>browser</code> → <code>import</code> → <code>require</code> → <code>default</code>. The previous order (<code>types</code> → <code>import</code> → <code>require</code> → <code>browser</code> → <code>default</code>) caused esbuild to warn that <code>browser</code> and <code>default</code> were unreachable.</li>
+<li><strong><code>test:types</code> script</strong> — now passes <code>--lib es2020,dom</code> so <code>Promise</code> is recognized as a runtime value when <code>tsc</code> is invoked with an explicit file argument (which bypasses <code>tsconfig.json</code>).</li>
+<li><strong><code>package.json</code> <code>devDependencies</code></strong> — added <code>esbuild ^0.24.0</code>. <code>typescript</code> pinned to <code>^5.3.0</code> (was <code>^7.0.2</code>, which does not exist on npm).</li>
+<li><strong><code>package.json</code> <code>scripts</code></strong> — <code>prebuild</code> runs <code>stamp:year</code>; <code>prepublishOnly</code> runs <code>build &amp;&amp; test:all</code>.</li>
+<li><strong><code>package.json</code> <code>description</code></strong> — updated to reflect new capabilities (AOT compile, mini build, JSON Schema, 30+ locales, Standard Schema).</li>
+<li><strong><code>package.json</code> <code>keywords</code></strong> — expanded with <code>aot</code>, <code>compile</code>, <code>mini</code>, <code>tree-shake</code>, <code>tree-shakable</code>, <code>type-inference</code>, <code>i18n</code>, <code>locales</code>, <code>json schema</code>, <code>standard schema</code>, plus UI library names.</li>
+<li><strong><code>.gitignore</code></strong> — added <code>build/</code> and <code>.publish/</code>.</li>
+<li><strong><code>.npmignore</code></strong> — excluded <code>test/</code>, <code>docs/</code>, <code>scripts/</code>, <code>.github/</code>.</li>
+<li><strong><code>tsconfig.json</code></strong> — new file for editor support and type-checking.</li>
+<li><strong>CI workflow</strong> — added <code>npm run build</code> step before <code>test:all</code> so the CJS tests can load <code>build/validator.cjs</code>.</li>
+</ul>
+
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong><code>V.forReact</code></strong> and <strong><code>V.forSvelte</code></strong> — no longer throw when the schema contains async rules at adapter construction time. Sync accessors return a neutral result; async validation is deferred to <code>validateAsync</code> / <code>setAsync</code>.</li>
+<li><strong><code>StringSchema.validate</code></strong> — correctly invokes <code>_wordCheck</code> for multi-word fields (was previously skipped when the schema was created via an older code path).</li>
+<li><strong><code>BooleanSchema._checkType</code></strong> — now honors <code>.truthy()</code> and <code>.falsy()</code> values that were registered after construction.</li>
+<li><strong><code>DateSchema</code> and <code>NumberSchema</code></strong> — now resolve <code>V.ref()</code> at validate time, not at build time.</li>
+<li><strong><code>Schema.when</code></strong> — no longer recurses infinitely when the schema has been cloned (the cloned subschema no longer retains the <code>when</code> rule).</li>
+<li><strong><code>AlternativesSchema</code></strong> — now tries every alternative regardless of <code>_abortEarly</code>, matching documented behavior.</li>
+<li><strong>CJS build</strong> — <code>_adaptersObj</code> reference is now declared before <code>V</code>, eliminating the <code>ReferenceError: Cannot access '_adaptersObj' before initialization</code> error.</li>
+<li><strong><code>ObjectSchema</code></strong> — nested paths are now prefixed correctly in <code>details[].path</code> for deeply nested objects.</li>
+<li><strong><code>test-esm.mjs</code> / <code>test-adapters.mjs</code></strong> — updated assertions for ARIA attributes (which are strings in the DOM, not booleans) and for the Svelte store's initial state (which is <code>valid: true</code> until a value is set).</li>
+</ul>
+
+<hr />
+<h2 id="104--2026-11-29">[1.0.4] — 2026-11-29</h2>
+
+<h3 id="added-1">Added</h3>
+<ul>
+<li><code>ArraySchema</code>, <code>AlternativesSchema</code>, <code>AnySchema</code> validators.</li>
+<li><code>when</code> conditional rules.</li>
+<li><code>Ref</code> cross-field references via <code>V.ref('path')</code>.</li>
+<li><code>default()</code>, <code>failover()</code>, <code>label()</code>, <code>allowNull()</code>, <code>allowEmptyString()</code>, <code>abortEarly()</code>.</li>
+<li>Rule helpers: <code>V.rule</code>, <code>V.rules</code>, <code>V.ruleAsync</code>, <code>V.rulesAsync</code>.</li>
+<li>Framework adapters (Layer 1): <code>V.forVue</code>, <code>V.forReact</code>, <code>V.forSvelte</code>, <code>V.forSolid</code>, <code>V.forAngular</code>, <code>V.forAlpine</code>, <code>V.forVanilla</code>, <code>V.bind</code>, <code>V.adapter</code>, <code>V.detectFramework</code>.</li>
+<li>Presets module — 24 field presets, 13 form presets, <code>toRulesMap</code>, <code>toAsyncRulesMap</code>, <code>userShape</code>, <code>userForm</code>.</li>
+<li>TypeScript declarations for the entire public API.</li>
+<li>Three zero-dependency builds: ESM (<code>src/index.js</code>), CJS (<code>build/validator.cjs</code>), UMD (<code>build/validator.umd.js</code>).</li>
+</ul>
+
+<h3 id="changed-1">Changed</h3>
+<ul>
+<li>Package renamed from <code>universal-validator</code> to <code>valcore</code>.</li>
+<li>License: ISC.</li>
+<li>Author: Constant Addo.</li>
+</ul>
+
+<h3 id="fixed-1">Fixed</h3>
+<ul>
+<li><code>StringSchema.validate</code> now correctly invokes <code>_wordCheck</code> for multi-word fields.</li>
+<li><code>BooleanSchema._checkType</code> now honors <code>.truthy()</code> and <code>.falsy()</code> values.</li>
+<li><code>DateSchema</code> and <code>NumberSchema</code> now resolve <code>V.ref()</code> at validate time, not at build time.</li>
+<li><code>Schema.when</code> no longer recurses infinitely when the schema has been cloned.</li>
+</ul>
+
+<hr />
+<h2 id="100--2026-11-27">[1.0.0] — 2026-11-27</h2>
+
+<h3 id="added-2">Added</h3>
+<ul>
+<li>Initial stable release.</li>
+<li>Chainable schema API for strings, numbers, booleans, dates, arrays, objects, alternatives, and any.</li>
+<li>Cross-field references via <code>V.ref()</code>.</li>
+<li>Async validators via <code>.custom(asyncFn)</code> and <code>.external(asyncFn)</code>.</li>
+<li>Multi-word validation via <code>.words()</code>, <code>.splitBy()</code>, <code>.wordPattern()</code>.</li>
+<li>Rule helpers for Quasar / Vuetify.</li>
+<li><code>V.assert</code> / <code>V.assertAsync</code>.</li>
+<li>TypeScript declarations.</li>
+<li>Three zero-dependency builds (ESM, CJS, UMD).</li>
+<li>102 core ESM tests + 20 CJS tests.</li>
+</ul>
+
+<hr />
+<h2 id="types-of-changes">Types of changes</h2>
+<p>Each release entry uses the following sections:</p>
+<ul>
+<li><strong>Added</strong> — new features</li>
+<li><strong>Changed</strong> — changes in existing functionality</li>
+<li><strong>Deprecated</strong> — soon-to-be-removed features</li>
+<li><strong>Removed</strong> — removed features</li>
+<li><strong>Fixed</strong> — bug fixes</li>
+<li><strong>Security</strong> — security-related fixes</li>
+</ul>
+
+<h2 id="versioning-policy">Versioning policy</h2>
+<p>Valcore follows <strong>semantic versioning</strong>:</p>
+<ul>
+<li><strong>Patch (x.y.Z)</strong> — bug fixes, security fixes, documentation</li>
+<li><strong>Minor (x.Y.z)</strong> — new features, new validators, new locales, non-breaking additions</li>
+<li><strong>Major (X.y.z)</strong> — breaking changes to public API, removal of deprecated methods</li>
+</ul>
+
+<h3 id="deprecation-policy">Deprecation policy</h3>
+<p>Deprecated APIs are kept for at least one major release cycle with a runtime warning in dev mode. They are removed only in a major version bump.</p>
+
+<h2 id="links">Links</h2>
+<ul>
+<li><strong>npm:</strong> <a href="https://www.npmjs.com/package/valcore">https://www.npmjs.com/package/valcore</a></li>
+<li><strong>GitHub:</strong> <a href="https://github.com/addocodes/valcore">https://github.com/addocodes/valcore</a></li>
+<li><strong>Docs:</strong> <a href="https://addocodes.github.io/valcore/">https://addocodes.github.io/valcore/</a></li>
+<li><strong>Issues:</strong> <a href="https://github.com/addocodes/valcore/issues">https://github.com/addocodes/valcore/issues</a></li>
+</ul>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

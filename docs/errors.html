@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Errors · Valcore</title>
+<meta name="description" content="The result object, error codes, outputs and real-world error handling.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Errors</h1>
+<p class="subtitle">The result object, error codes, outputs and real-world error handling.</p>
+
+<p>Valcore never throws when data is invalid. Every call to <code>schema.validate(value)</code> or <code>schema.validateAsync(value)</code> returns the <strong>same object shape</strong>, so the code that reads the outcome is identical for a single input, a nested form, a sync rule or an async lookup. This page is the complete reference for that object, followed by the error codes, the full output of many situations and practical scenarios.</p>
+
+<h2 id="the-result-shape">The result shape</h2>
+<pre><code class="language-ts">interface ValidationResult&lt;T = any&gt; {
+  valid: boolean;
+  error: string | null;
+  errors: string[];
+  details: ValidationIssue[];
+  value: T;
+  failedOver?: boolean;
+}
+
+interface ValidationIssue {
+  path?: string;
+  code?: string;
+  message: string;
+}
+</code></pre>
+<p>Every property is always present except <code>failedOver</code>, which only appears when <code>.failover()</code> substituted a value. That means you never need defensive checks such as <code>if ('error' in result)</code>. Each property serves a different consumer, as the table below shows, and the sections after it explain each one with examples.</p>
+<table>
+<thead>
+<tr><th>Property</th><th>Type</th><th>Best used for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>valid</code></td><td><code>boolean</code></td><td>Pass/fail decisions</td></tr>
+<tr><td><code>error</code></td><td><code>string | null</code></td><td>One message under an input</td></tr>
+<tr><td><code>errors</code></td><td><code>string[]</code></td><td>Toast lists, summary banners, API responses</td></tr>
+<tr><td><code>details</code></td><td><code>ValidationIssue[]</code></td><td>Mapping errors to fields, error catalogues, analytics</td></tr>
+<tr><td><code>value</code></td><td><code>any</code></td><td>The cleaned data you should actually store or use</td></tr>
+<tr><td><code>failedOver</code></td><td><code>boolean | undefined</code></td><td>Detecting silent substitutions</td></tr>
+</tbody>
+</table>
+
+<h2 id="valid"><code>valid</code></h2>
+<p><code>valid</code> is always present. It is <code>true</code> when the value passes every rule and <code>false</code> otherwise.</p>
+<pre><code class="language-js">V.string().required().validate('hello').valid;    // true
+V.string().required().validate('').valid;         // false
+</code></pre>
+<p>Use it when you only need a yes/no decision, for example to guard a branch. Store the result in a variable rather than validating twice:</p>
+<pre><code class="language-js">const result = schema.validate(input);
+if (!result.valid) {
+  return res.status(422).json({ errors: result.errors });
+}
+</code></pre>
+<p>Calling <code>schema.validate(input)</code> once and reusing <code>result</code> avoids running every rule a second time, which matters for expensive custom rules.</p>
+
+<h2 id="error"><code>error</code></h2>
+<p><code>error</code> is the <strong>first</strong> error message, or <code>null</code> when <code>valid</code> is <code>true</code>. It is what most input fields need: one short sentence under the field.</p>
+<pre><code class="language-js">V.string().required().validate('').error;      // "This field is required"
+V.string().required().validate('hello').error; // null
+</code></pre>
+<p>When <code>abortEarly(false)</code> is set, <code>error</code> is still the first entry of <code>errors</code>, so the two never disagree:</p>
+<pre><code class="language-js">const schema = V.object({
+  a: V.string().required(),
+  b: V.string().required(),
+}).abortEarly(false);
+
+const r = schema.validate({});
+r.error;   // 'a: This field is required'
+r.errors;  // ['a: This field is required', 'b: This field is required']
+</code></pre>
+<p>Notice that for objects each message is prefixed with the field name (<code>a: ...</code>). Use <code>error</code> for single-message UIs, for example a Quasar input:</p>
+<pre><code class="language-vue">&lt;q-input v-model=&quot;email&quot; :rules=&quot;V.rules(emailSchema)&quot; :error=&quot;!r.valid&quot; :error-message=&quot;r.error&quot; /&gt;
+</code></pre>
+
+<h2 id="errors"><code>errors</code></h2>
+<p><code>errors</code> is an array of every error message. By default <code>abortEarly</code> is <code>true</code>, so the array holds at most one entry because validation stops at the first failure. With <code>abortEarly(false)</code> it holds one entry per failure.</p>
+<pre><code class="language-js">V.string().min(2).max(5).validate('a').errors;
+// ['Field must be at least 2 characters']
+
+V.object({
+  a: V.string().required(),
+  b: V.string().required(),
+}).abortEarly(false).validate({}).errors;
+// ['a: This field is required', 'b: This field is required']
+</code></pre>
+<p>Use <code>errors</code> for toast lists, summary banners and server-side <code>422</code> responses, anywhere you want to show everything that is wrong at once:</p>
+<pre><code class="language-js">if (!result.valid) {
+  return res.status(422).json({ errors: result.errors });
+}
+</code></pre>
+
+<h2 id="details"><code>details</code></h2>
+<p><code>details</code> has been <strong>always present since v1.1.0</strong>. It is a structured array with one entry per failure, which is what you use when messages alone are not enough.</p>
+<table>
+<thead>
+<tr><th>Field</th><th>Type</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>message</code></td><td><code>string</code></td><td>Human-readable error message</td></tr>
+<tr><td><code>path</code></td><td><code>string | undefined</code></td><td>Dotted path to the failing field, such as <code>'user.email'</code> or <code>'items[0].name'</code></td></tr>
+<tr><td><code>code</code></td><td><code>string | undefined</code></td><td>Machine-readable rule name, see <a href="#error-codes">Error codes</a></td></tr>
+</tbody>
+</table>
+<pre><code class="language-js">const schema = V.object({
+  user: V.object({
+    email: V.string().required().email(),
+    age:   V.number().required().min(18),
+  }),
+}).abortEarly(false);
+
+schema.validate({ user: { email: 'bad', age: 15 } }).details;
+// [
+//   { path: 'user.email', code: 'email', message: 'Email must be a valid email' },
+//   { path: 'user.age',   code: 'min',   message: 'Age must be at least 18' }
+// ]
+</code></pre>
+
+<h3 id="details-mapping-errors-to-form-fields">Mapping errors to form fields</h3>
+<p>The <code>path</code> tells you exactly which field failed, so you can build a lookup object for your form library. If you pass a base path option when validating, it is prepended to every <code>path</code>:</p>
+<pre><code class="language-js">const result = schema.validate(input, { path: 'form' });
+if (!result.valid) {
+  const fieldErrors = {};
+  for (const d of result.details) {
+    fieldErrors[d.path] = d.message;
+  }
+  // { 'form.user.email': '...', 'form.user.age': '...' }
+  form.setErrors(fieldErrors);
+}
+</code></pre>
+
+<h3 id="details-custom-error-catalogues">Custom error catalogues</h3>
+<p>The <code>code</code> is stable even when the message text changes (for example after switching locale), so use it to look up your own copy:</p>
+<pre><code class="language-js">const MESSAGES = {
+  email: 'Please enter a valid email address',
+  min: 'This value is too small',
+  required: 'This field is required',
+};
+
+const userMessage = MESSAGES[result.details[0]?.code] ?? result.error;
+</code></pre>
+<p>The <code>?? result.error</code> fallback means any code you did not translate still shows Valcore's own message.</p>
+
+<h2 id="value"><code>value</code></h2>
+<p><code>value</code> is the <strong>transformed</strong> value if you used <code>.transform()</code> and the <strong>defaulted</strong> value if you used <code>.default()</code>. When the data is valid, this is what you should use, not the raw input.</p>
+<pre><code class="language-js">const schema = V.string().trim().lowercase();
+schema.validate('  HELLO  ').value; // 'hello'
+</code></pre>
+<p>For objects, <code>value</code> is a <strong>new object</strong> with defaults applied, unknown keys stripped (with <code>stripUnknown()</code>), renames applied and nested values transformed:</p>
+<pre><code class="language-js">const schema = V.object({
+  email: V.string().trim().lowercase(),
+  age:   V.number().default(18),
+}).stripUnknown();
+
+schema.validate({ email: '  TEST@X.CO  ', extra: 'ignored' }).value;
+// { email: 'test@x.co', age: 18 }   &lt;- 'extra' was stripped
+</code></pre>
+<p><strong>When the data is invalid</strong>, <code>value</code> is the original input after transforms and defaults but before the failure. That makes it ideal for showing users what they typed:</p>
+<pre><code class="language-js">V.string().trim().min(5).validate('  ab  ').value; // 'ab', trimmed but invalid
+</code></pre>
+
+<h2 id="failedover"><code>failedOver</code></h2>
+<p><code>failedOver</code> is set to <code>true</code> only when a schema has <code>.failover(fallback)</code> and validation failed. The result is rewritten to be valid with <code>value: fallback</code>, so without this flag the substitution would be invisible.</p>
+<pre><code class="language-js">const schema = V.number().min(100).failover(0);
+
+schema.validate(50);
+// { valid: true, error: null, errors: [], details: [], value: 0, failedOver: true }
+
+schema.validate(200);
+// { valid: true, error: null, errors: [], details: [], value: 200 }   (no failedOver key)
+</code></pre>
+<p>Use it to log or alert when input had to be replaced:</p>
+<pre><code class="language-js">const r = schema.validate(input);
+if (r.failedOver) {
+  console.warn('Value was invalid and replaced with a default');
+}
+</code></pre>
+
+<h2 id="error-codes">Error codes</h2>
+<p>Each entry in <code>details</code> carries a <code>code</code> naming the rule that failed. Codes let you react to the <strong>kind</strong> of failure without parsing text.</p>
+<table>
+<thead>
+<tr><th>Code</th><th>Raised when</th><th>Typical fix</th></tr>
+</thead>
+<tbody>
+<tr><td><code>required</code></td><td>A required value is missing or empty</td><td>Ask the user to fill the field</td></tr>
+<tr><td><code>email</code></td><td>The value is not a valid email address</td><td>Show an email-format hint</td></tr>
+<tr><td><code>min</code></td><td>A value is below a minimum (length, number or date)</td><td>Show the limit</td></tr>
+<tr><td><code>max</code></td><td>A value exceeds a maximum</td><td>Show the limit</td></tr>
+<tr><td><code>custom</code></td><td>A <code>.custom()</code> rule returned <code>false</code> or a message</td><td>Show the rule's own message</td></tr>
+<tr><td><code>whenContext</code></td><td>A rule added through <code>whenContext()</code> failed</td><td>Check the runtime context you passed</td></tr>
+<tr><td><code>external</code></td><td>An <code>.external()</code> async rule rejected the value</td><td>Explain the server-side reason (for example "already taken")</td></tr>
+<tr><td><code>strict</code></td><td><code>strict()</code> found an unknown key</td><td>Remove the extra field</td></tr>
+<tr><td><code>dependency</code></td><td>A cross-field dependency rule failed</td><td>Fix the related field</td></tr>
+</tbody>
+</table>
+<p>The codes above are the ones the reference lists; other built-in rules (for example <code>max</code>) use their rule name in the same way. A rule that has no code leaves <code>code</code> as <code>undefined</code>, so always handle that case with a fallback. Combine codes with <code>.errorCode('YOUR_CODE')</code> when you want your own identifier on a schema.</p>
+
+<h3 id="full-error-code-taxonomy">Full error-code taxonomy</h3>
+<table>
+<thead>
+<tr><th>Code</th><th>Raised by</th><th>Default message (en)</th><th>Rule accepts custom message?</th></tr>
+</thead>
+<tbody>
+<tr><td><code>required</code></td><td><code>.required()</code></td><td>This field is required</td><td>✓</td></tr>
+<tr><td><code>cannotBeNull</code></td><td><code>.allowNull(false)</code> on required</td><td>Field cannot be null</td><td>✓</td></tr>
+<tr><td><code>mustBeString</code></td><td>type check</td><td>Field must be a string</td><td>✗</td></tr>
+<tr><td><code>mustBeNumber</code></td><td>type check</td><td>Field must be a number</td><td>✗</td></tr>
+<tr><td><code>mustBeBoolean</code></td><td>type check</td><td>Field must be a boolean</td><td>✗</td></tr>
+<tr><td><code>mustBeDate</code></td><td>type check</td><td>Field must be a valid date</td><td>✗</td></tr>
+<tr><td><code>mustBeArray</code></td><td>type check</td><td>Field must be an array</td><td>✗</td></tr>
+<tr><td><code>mustBeObject</code></td><td>type check</td><td>Field must be an object</td><td>✗</td></tr>
+<tr><td><code>mustBeInteger</code></td><td><code>.integer()</code></td><td>Field must be an integer</td><td>✓</td></tr>
+<tr><td><code>mustBePositive</code></td><td><code>.positive()</code></td><td>Field must be positive</td><td>✓</td></tr>
+<tr><td><code>mustBeNegative</code></td><td><code>.negative()</code></td><td>Field must be negative</td><td>✓</td></tr>
+<tr><td><code>mustBeMultiple</code></td><td><code>.multiple(n)</code></td><td>Field must be a multiple of {n}</td><td>✓</td></tr>
+<tr><td><code>mustBeAtLeast</code></td><td><code>.min(n)</code></td><td>Field must be at least {n}</td><td>✓</td></tr>
+<tr><td><code>mustBeAtMost</code></td><td><code>.max(n)</code></td><td>Field must be at most {n}</td><td>✓</td></tr>
+<tr><td><code>mustBeGreater</code></td><td><code>.greater(n)</code></td><td>Field must be greater than {n}</td><td>✓</td></tr>
+<tr><td><code>mustBeLess</code></td><td><code>.less(n)</code></td><td>Field must be less than {n}</td><td>✓</td></tr>
+<tr><td><code>mustBeExactly</code></td><td><code>.length(n)</code> (string)</td><td>Field must be exactly {n} characters</td><td>✓</td></tr>
+<tr><td><code>mustBeExactlyItems</code></td><td><code>.length(n)</code> (array)</td><td>Field must have exactly {n} items</td><td>✓</td></tr>
+<tr><td><code>mustHaveAtLeast</code></td><td><code>.min(n)</code> (array)</td><td>Field must have at least {n} items</td><td>✓</td></tr>
+<tr><td><code>mustHaveAtMost</code></td><td><code>.max(n)</code> (array)</td><td>Field must have at most {n} items</td><td>✓</td></tr>
+<tr><td><code>mustMatchPattern</code></td><td><code>.pattern(re)</code></td><td>Field has an invalid format</td><td>✓</td></tr>
+<tr><td><code>mustBeEmail</code></td><td><code>.email()</code></td><td>Field must be a valid email</td><td>✓</td></tr>
+<tr><td><code>mustBeUrl</code></td><td><code>.url()</code></td><td>Field must be a valid URL</td><td>✓</td></tr>
+<tr><td><code>mustBeUuid</code></td><td><code>.uuid()</code></td><td>Field must be a valid UUID</td><td>✓</td></tr>
+<tr><td><code>mustBeAlphanum</code></td><td><code>.alphanum()</code></td><td>Field must contain only letters and numbers</td><td>✓</td></tr>
+<tr><td><code>mustBeCreditCard</code></td><td><code>.creditCard()</code></td><td>Field must be a valid credit card number</td><td>✓</td></tr>
+<tr><td><code>mustBeHex</code></td><td><code>.hex()</code></td><td>Field must be a valid hexadecimal string</td><td>✓</td></tr>
+<tr><td><code>mustBeBase64</code></td><td><code>.base64()</code></td><td>Field must be a valid base64 string</td><td>✓</td></tr>
+<tr><td><code>mustBeDataUri</code></td><td><code>.dataUri()</code></td><td>Field must be a valid data URI</td><td>✓</td></tr>
+<tr><td><code>mustBeIp</code></td><td><code>.ip()</code></td><td>Field must be a valid IP</td><td>✓</td></tr>
+<tr><td><code>mustBeUri</code></td><td><code>.uri()</code></td><td>Field must be a valid URI</td><td>✓</td></tr>
+<tr><td><code>mustBeDomain</code></td><td><code>.domain()</code></td><td>Field must be a valid domain</td><td>✓</td></tr>
+<tr><td><code>mustBeOneOf</code></td><td><code>.valid()</code> / <code>.in()</code></td><td>Field must be one of: {values}</td><td>✓</td></tr>
+<tr><td><code>mustNotBeOneOf</code></td><td><code>.invalid()</code> / <code>.notIn()</code></td><td>Field cannot be one of: {values}</td><td>✓</td></tr>
+<tr><td><code>mustBeInPast</code></td><td><code>.past()</code></td><td>Field must be in the past</td><td>✓</td></tr>
+<tr><td><code>mustBeInFuture</code></td><td><code>.future()</code></td><td>Field must be in the future</td><td>✓</td></tr>
+<tr><td><code>mustBeIso</code></td><td><code>.iso()</code></td><td>Field must be ISO 8601</td><td>✓</td></tr>
+<tr><td><code>mustBeTimestamp</code></td><td><code>.timestamp()</code></td><td>Field must be a valid timestamp</td><td>✓</td></tr>
+<tr><td><code>mustMatchFormat</code></td><td><code>.format(fmt)</code></td><td>Field must match {format}</td><td>✓</td></tr>
+<tr><td><code>mustBeUnique</code></td><td><code>.unique()</code></td><td>Field must contain unique items</td><td>✓</td></tr>
+<tr><td><code>mustHaveWordsAtLeast</code></td><td><code>.words({ min })</code></td><td>Field must contain at least {min} word(s)</td><td>✓</td></tr>
+<tr><td><code>mustHaveWordsAtMost</code></td><td><code>.words({ max })</code></td><td>Field must contain at most {max} word(s)</td><td>✓</td></tr>
+<tr><td><code>eachWordAtLeast</code></td><td><code>.words().min()</code></td><td>Each word must be at least {min} characters</td><td>✓</td></tr>
+<tr><td><code>eachWordAtMost</code></td><td><code>.words().max()</code></td><td>Each word must be at most {max} characters</td><td>✓</td></tr>
+<tr><td><code>invalidWord</code></td><td><code>.wordPattern(re)</code></td><td>Invalid word: "{word}"</td><td>✓</td></tr>
+<tr><td><code>mustBeGreaterThanRef</code></td><td><code>.greaterRef()</code></td><td>Field must be greater than the referenced value</td><td>✓</td></tr>
+<tr><td><code>mustBeLessThanRef</code></td><td><code>.lessRef()</code></td><td>Field must be less than the referenced value</td><td>✓</td></tr>
+<tr><td><code>mustBeAfterRef</code></td><td><code>.greater(V.ref())</code> (date)</td><td>Field must be after the referenced date</td><td>✓</td></tr>
+<tr><td><code>mustBeBeforeRef</code></td><td><code>.less(V.ref())</code> (date)</td><td>Field must be before the referenced date</td><td>✓</td></tr>
+<tr><td><code>failedExternal</code></td><td><code>.external()</code></td><td>Field failed external validation</td><td>✓</td></tr>
+<tr><td><code>noAlternative</code></td><td><code>alternatives</code></td><td>Value did not match any alternative: {detail}</td><td>✗</td></tr>
+<tr><td><code>passwordUpper</code></td><td><code>.password()</code></td><td>Password must contain an uppercase letter</td><td>✓</td></tr>
+<tr><td><code>passwordLower</code></td><td><code>.password()</code></td><td>Password must contain a lowercase letter</td><td>✓</td></tr>
+<tr><td><code>passwordDigit</code></td><td><code>.password()</code></td><td>Password must contain a number</td><td>✓</td></tr>
+<tr><td><code>passwordSymbol</code></td><td><code>.password()</code></td><td>Password must contain a special character</td><td>✓</td></tr>
+<tr><td><code>notAllowed</code></td><td><code>.strict()</code></td><td>{key} is not allowed</td><td>✗</td></tr>
+<tr><td><code>requiredWhen</code></td><td><code>.dependency()</code></td><td>{req} is required when {key} is present</td><td>✗</td></tr>
+<tr><td><code>custom</code></td><td><code>.custom()</code></td><td>(message from <code>fn</code> or default)</td><td>✓</td></tr>
+<tr><td><code>whenContext</code></td><td><code>.whenContext()</code></td><td>(inner rule's message)</td><td>✓</td></tr>
+</tbody>
+</table>
+
+<h2 id="complete-outputs-for-common-situations">Complete outputs for common situations</h2>
+<p>These are the exact shapes you will receive, so you can write code against them with confidence.</p>
+
+<h3 id="a-valid-result">A valid result</h3>
+<pre><code class="language-js">V.string().required().email().validate('test@example.com');
+</code></pre>
+<pre><code class="language-js">{
+  valid: true,
+  error: null,
+  errors: [],
+  details: [],
+  value: 'test@example.com',
+}
+</code></pre>
+
+<h3 id="an-invalid-result-with-one-error">An invalid result with one error</h3>
+<pre><code class="language-js">V.string().required().email().validate('bad');
+</code></pre>
+<pre><code class="language-js">{
+  valid: false,
+  error: 'Email must be a valid email',
+  errors: ['Email must be a valid email'],
+  details: [{ path: 'email', code: 'email', message: 'Email must be a valid email' }],
+  value: 'bad',
+}
+</code></pre>
+
+<h3 id="a-nested-object-with-abortearly-false">A nested object with <code>abortEarly(false)</code></h3>
+<pre><code class="language-js">const schema = V.object({
+  user: V.object({
+    email: V.string().required().email(),
+    age:   V.number().required().min(18),
+  }),
+}).abortEarly(false);
+
+schema.validate({ user: { email: 'bad', age: 15 } });
+</code></pre>
+<pre><code class="language-js">{
+  valid: false,
+  error: 'user: user.email: Email must be a valid email',
+  errors: [
+    'user: user.email: Email must be a valid email',
+    'user: user.age: Age must be at least 18',
+  ],
+  details: [
+    { path: 'user.email', code: 'email', message: 'Email must be a valid email' },
+    { path: 'user.age',   code: 'min',   message: 'Age must be at least 18' },
+  ],
+  value: { user: { email: 'bad', age: 15 } },
+}
+</code></pre>
+
+<h3 id="with-transform-and-default">With <code>transform</code> and <code>default</code></h3>
+<pre><code class="language-js">const schema = V.string().trim().lowercase().default('anonymous');
+schema.validate('  HELLO  ');
+</code></pre>
+<pre><code class="language-js">{ valid: true, error: null, errors: [], details: [], value: 'hello' }
+</code></pre>
+
+<h3 id="with-failover">With <code>failover</code></h3>
+<pre><code class="language-js">V.number().min(100).failover(0).validate(50);
+</code></pre>
+<pre><code class="language-js">{ valid: true, error: null, errors: [], details: [], value: 0, failedOver: true }
+</code></pre>
+
+<h3 id="assert-throws"><code>V.assert</code> (throws)</h3>
+<p><code>V.assert</code> returns the validated value directly and throws an <code>Error</code> whose message is the first error:</p>
+<pre><code class="language-js">const v = V.assert(V.string().required().email(), 'test@example.com');
+// v === 'test@example.com'
+
+V.assert(V.string().required().email(), 'bad');
+// throws Error: "Email must be a valid email"
+</code></pre>
+<p>Use it in scripts, tests and startup code where invalid input should stop execution. <code>V.assertAsync</code> is the async counterpart.</p>
+
+<h3 id="validateasync"><code>validateAsync</code></h3>
+<pre><code class="language-js">const r = await V.string().required().external(async (v) =&gt; true).validateAsync('hello');
+// { valid: true, error: null, errors: [], details: [], value: 'hello' }
+</code></pre>
+
+<h3 id="standard-schema-standard-validate">Standard Schema (<code>~standard.validate</code>)</h3>
+<pre><code class="language-js">V.string().required().email()['~standard'].validate('bad');
+// { issues: [{ message: 'Email must be a valid email', path: [] }] }
+
+V.string().required().email()['~standard'].validate('test@example.com');
+// { value: 'test@example.com' }
+</code></pre>
+
+<h3 id="leaf-schema-valid">Leaf schema, valid</h3>
+<pre><code class="language-js">V.string().required().email().validate('a@b.co');
+// { valid: true, error: null, errors: [], details: [], value: 'a@b.co' }
+</code></pre>
+
+<h3 id="leaf-schema-invalid">Leaf schema, invalid</h3>
+<pre><code class="language-js">V.string().required().email().validate('bad');
+// {
+//   valid: false,
+//   error: 'Field must be a valid email',
+//   errors: ['Field must be a valid email'],
+//   details: [{ path: undefined, code: 'email', message: 'Field must be a valid email' }],
+//   value: 'bad'
+// }
+</code></pre>
+
+<h3 id="leaf-with-label">Leaf with <code>.label()</code></h3>
+<pre><code class="language-js">V.string().required().label('Email').validate('');
+// { valid: false, error: 'Email is required', … }
+</code></pre>
+
+<h3 id="object-single-failure">Object, single failure</h3>
+<pre><code class="language-js">V.object({ email: V.string().required().email() }).validate({ email: 'bad' });
+// details: [{ path: 'email', code: 'email', message: 'Field must be a valid email' }]
+</code></pre>
+
+<h3 id="object-multiple-failures">Object, multiple failures with <code>.abortEarly(false)</code></h3>
+<pre><code class="language-js">V.object({
+  email: V.string().required().email(),
+  age:   V.number().required().min(18),
+}).abortEarly(false).validate({ email: 'bad', age: 15 });
+// details: [
+//   { path: 'email', code: 'email', message: 'Field must be a valid email' },
+//   { path: 'age',   code: 'min',   message: 'Field must be at least 18' }
+// ]
+</code></pre>
+
+<h3 id="nested-object">Nested object</h3>
+<pre><code class="language-js">V.object({
+  user: V.object({ email: V.string().required().email() }),
+}).validate({ user: { email: 'bad' } });
+// details: [{ path: 'user.email', code: 'email', message: '…' }]
+</code></pre>
+
+<h3 id="array-element-failure">Array element failure</h3>
+<pre><code class="language-js">V.array().items(V.string().min(2)).validate(['ab', 'c']);
+// details: [{ path: '[1]', code: 'min', message: 'Field must be at least 2' }]
+</code></pre>
+
+<h3 id="when-rule-failure"><code>.when()</code> rule failure</h3>
+<pre><code class="language-js">V.object({
+  type: V.string().required(),
+  taxId: V.string().when('type', { is: 'company', then: (s) =&gt; s.required() }),
+}).validate({ type: 'company' });
+// details: [{ path: 'taxId', code: 'required', message: 'Field is required' }]
+</code></pre>
+
+<h3 id="whencontext-failure"><code>.whenContext()</code> failure</h3>
+<pre><code class="language-js">V.number().whenContext((c) =&gt; c?.isAdmin === true, { then: (s) =&gt; s.min(1), otherwise: (s) =&gt; s.max(1000) })
+  .validate(5000, { context: { isAdmin: false } });
+// details: [{ path: undefined, code: 'whenContext', message: '…' }]
+</code></pre>
+
+<h3 id="external-failure"><code>.external()</code> failure</h3>
+<pre><code class="language-js">const s = V.string().external(async () =&gt; 'Already taken');
+await s.validateAsync('a');
+// details: [{ path: undefined, code: 'external', message: 'Already taken' }]
+</code></pre>
+
+<h3 id="failover-substitution"><code>.failover()</code> substitution</h3>
+<pre><code class="language-js">V.number().min(100).failover(0).validate(50);
+// { valid: true, error: null, errors: [], details: [], value: 0, failedOver: true }
+</code></pre>
+
+<h3 id="custom-returning-false-vs-string"><code>.custom()</code> returning false vs string</h3>
+<pre><code class="language-js">V.string().custom(() =&gt; false).validate('x');
+// { valid: false, error: 'Custom validation failed', … }
+
+V.string().custom(() =&gt; 'Must be unique').validate('x');
+// { valid: false, error: 'Must be unique', … }
+</code></pre>
+
+<h3 id="assert-throwing"><code>V.assert()</code> throwing</h3>
+<pre><code class="language-js">V.assert(V.string().required().email(), 'bad');
+// throws Error: "Field must be a valid email"
+</code></pre>
+
+<h2 id="which-property-should-i-use">Which property should I use?</h2>
+<table>
+<thead>
+<tr><th>Situation</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Pass/fail decision</td><td><code>valid</code></td></tr>
+<tr><td>Show one error on a field</td><td><code>error</code></td></tr>
+<tr><td>Show a list of errors (toast, banner)</td><td><code>errors</code></td></tr>
+<tr><td>Map errors to specific form fields</td><td><code>details[].path</code></td></tr>
+<tr><td>Look up a custom error message by rule</td><td><code>details[].code</code></td></tr>
+<tr><td>Use the normalised value (trimmed, cast, defaulted)</td><td><code>value</code></td></tr>
+<tr><td>Detect that <code>.failover()</code> ran</td><td><code>failedOver</code></td></tr>
+<tr><td>Let an exception bubble on invalid</td><td><code>V.assert(schema, val)</code></td></tr>
+<tr><td>Standard Schema consumer (tRPC, TanStack Form)</td><td><code>schema['~standard'].validate(val)</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="error-handling-decision-tree">Error handling decision tree</h2>
+<pre><code>Is result.valid true?
+├── Yes → use result.value (it's cleaned: transformed + defaulted)
+│         └── if result.failedOver is true, log/alert
+└── No  → decide how to present
+          ├── One message under a field     → result.error
+          ├── List of messages (toast)      → result.errors
+          ├── Map to specific fields        → result.details[].path
+          ├── Branch on error kind          → result.details[].code
+          ├── Log/CLI                       → V.prettifyError(result)
+          └── Standard Schema consumer      → schema['~standard'].validate(v)
+</code></pre>
+
+<h2 id="scenarios">Scenarios</h2>
+
+<h3 id="inline-errors-under-every-form-field">Inline errors under every form field</h3>
+<p>A form needs the error for each field. Build a lookup from <code>details</code> once, then read from it when rendering.</p>
+<pre><code class="language-js">const result = signUp.validate(form);
+const byField = Object.fromEntries(result.details.map((d) =&gt; [d.path, d.message]));
+
+// Rendering:
+byField.email;     // 'Email must be a valid email'  (or undefined if fine)
+byField.username;  // ...
+</code></pre>
+<p>Because <code>path</code> is the field name, this works for nested forms too (<code>'user.email'</code>). Remember <code>abortEarly(false)</code>, otherwise only the first failing field appears.</p>
+
+<h3 id="mapping-errors-to-form-state">Mapping errors to form state</h3>
+<pre><code class="language-js">const byPath = Object.fromEntries(result.details.map((d) =&gt; [d.path ?? '', d.message]));
+
+// Nested path lookup
+const errorFor = (path) =&gt; byPath[path] ?? null;
+
+errorFor('email');            // 'Email must be a valid email'
+errorFor('user.address.city'); // 'City is required'
+errorFor('items[0].name');    // 'Name is required'
+</code></pre>
+
+<h3 id="a-consistent-api-error-response">A consistent API error response</h3>
+<p>Return the same JSON from every endpoint so clients can rely on it.</p>
+<pre><code class="language-js">if (!result.valid) {
+  return res.status(422).json({
+    message: 'Validation failed',
+    errors: result.details.map(({ path, code, message }) =&gt; ({ path, code, message })),
+  });
+}
+</code></pre>
+<p>Clients can show <code>message</code> next to <code>path</code>, and branch on <code>code</code> for special handling such as focusing the field.</p>
+
+<h3 id="building-a-custom-error-catalogue">Building a custom error catalogue</h3>
+<pre><code class="language-js">const CATALOGUE = {
+  email: 'Please enter a valid email address',
+  min: 'This value is too small',
+  required: 'This field is required',
+  external: 'That value is already taken',
+  custom: 'Invalid value',
+};
+
+const messageFor = (issue) =&gt;
+  CATALOGUE[issue.code] ?? issue.message;  // fall back to Valcore's message
+</code></pre>
+
+<h3 id="translating-messages-on-the-client">Translating messages on the client</h3>
+<p>Servers should send codes, clients should decide the wording. Map codes to your own translation keys:</p>
+<pre><code class="language-js">const t = (code, fallback) =&gt; i18n.t(`validation.${code}`, { defaultValue: fallback });
+const text = result.details.map((d) =&gt; t(d.code, d.message));
+</code></pre>
+<p>This keeps messages in sync with your app's translation system, while Valcore's <a href="i18n.html">built-in locales</a> remain a fallback.</p>
+
+<h3 id="handling-a-failed-async-check">Handling a failed async check</h3>
+<p><code>.external()</code> failures carry the <code>external</code> code, so you can treat a server-side rejection differently from a format error.</p>
+<pre><code class="language-js">const r = await username.validateAsync(name);
+const taken = r.details.some((d) =&gt; d.code === 'external');
+if (taken) showSuggestions(name);
+</code></pre>
+<p>Here a failed availability check triggers suggestions, whereas <code>min</code> or <code>required</code> would only show a hint.</p>
+
+<h3 id="auditing-silent-fixes">Auditing silent fixes</h3>
+<p>In data imports, failing rows are often replaced with defaults. Track them so they are not forgotten:</p>
+<pre><code class="language-js">const cleaned = [];
+let replaced = 0;
+for (const row of rows) {
+  const r = rowSchema.validate(row);
+  if (r.failedOver) replaced++;
+  cleaned.push(r.value);
+}
+console.info(`${replaced} rows were replaced with defaults`);
+</code></pre>
+
+<h3 id="asserting-in-scripts-and-tests">Asserting in scripts and tests</h3>
+<pre><code class="language-js">const config = V.assert(configSchema, loadConfig()); // throws with the first error message
+</code></pre>
+<p>In tests, prefer inspecting <code>result.details</code> so assertions do not depend on exact wording:</p>
+<pre><code class="language-js">expect(schema.validate({ email: 'x' }).details[0].code).toBe('email');
+</code></pre>
+
+<h2 id="customising-messages">Customising messages</h2>
+<p>You can change messages in four ways, from narrowest to broadest:</p>
+<ul>
+<li>Pass a message to a rule: <code>.required('Email is required')</code></li>
+<li>Give a field a friendly name with <code>.label('Email')</code>, which flows into default messages</li>
+<li>Tag a schema with <code>.errorCode('EMAIL_INVALID')</code> for your own catalogue</li>
+<li>Switch language with <a href="i18n.html">locales</a></li>
+</ul>
+
+<h2 id="localising-errors">Localising errors</h2>
+<pre><code class="language-js">V.setLocale('es');
+V.string().required().label('Correo').validate('').error;
+// 'Correo es obligatorio'
+</code></pre>
+<p>Error <strong>codes</strong> are stable across locales — only <code>message</code> changes. Use <code>code</code> for behaviour, <code>message</code> for display.</p>
+
+<h2 id="logging-errors-with-vprettifyerror">Logging errors with <code>V.prettifyError</code></h2>
+<pre><code class="language-js">const r = schema.validate(input);
+if (!r.valid) {
+  console.error(V.prettifyError(r));
+  // Field is required
+  // • email: Email must be a valid email
+  // • age: Age must be at least 18
+}
+</code></pre>
+<p><code>prettifyError</code> is also a standalone export:</p>
+<pre><code class="language-js">import { prettifyError } from 'valcore';
+</code></pre>
+
+<h2 id="standard-schema-output">Standard Schema output</h2>
+<p>Standard Schema consumers receive <code>{ value }</code> or <code>{ issues }</code>:</p>
+<pre><code class="language-js">schema['~standard'].validate('bad');
+// { issues: [{ message: 'Field must be a valid email', path: [] }] }
+
+schema['~standard'].validate('a@b.co');
+// { value: 'a@b.co' }
+</code></pre>
+<p><code>~standard.issues</code> has a different shape from <code>result.details</code> — no <code>code</code> field (Standard Schema V1 spec). Consumers that need <code>code</code> should call <code>schema.validate()</code> directly.</p>
+
+<h2 id="error-handling-pitfalls">Error-handling pitfalls</h2>
+<table>
+<thead>
+<tr><th>Pitfall</th><th>Why it hurts</th><th>Fix</th></tr>
+</thead>
+<tbody>
+<tr><td>Using <code>result.error</code> in a loop over fields</td><td>Only the <strong>first</strong> error is populated unless <code>abortEarly(false)</code></td><td>Use <code>details</code></td></tr>
+<tr><td>Comparing message strings</td><td>Breaks on locale switch</td><td>Compare <code>details[].code</code></td></tr>
+<tr><td>Checking <code>result.value</code> on failure</td><td><code>value</code> is the original input on failure</td><td>Check <code>result.valid</code> first</td></tr>
+<tr><td>Forgetting <code>abortEarly(false)</code></td><td>Only one error reported</td><td>Turn it off for forms</td></tr>
+<tr><td>Calling sync <code>validate()</code> on async schema</td><td>Throws <code>/Async/</code></td><td>Use <code>validateAsync()</code></td></tr>
+<tr><td>Ignoring <code>failedOver</code></td><td>Silent substitutions go unnoticed</td><td>Check <code>if (result.failedOver)</code></td></tr>
+<tr><td>Using <code>details.path</code> for array indices</td><td><code>path</code> is <code>'items[0].name'</code></td><td>Parse or use <code>find</code> on <code>details</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="prettifying-errors">Prettifying errors</h2>
+<p><code>V.prettifyError(result)</code> returns a multi-line, human-readable string for any validation result. It is available as <code>V.prettifyError</code> and as a standalone import, so it works with chainable and mini results alike.</p>
+<pre><code class="language-js">const result = schema.validate(input);
+if (!result.valid) console.error(V.prettifyError(result));
+</code></pre>
+<p><strong>When to use it.</strong> It is designed for places where a person reads plain text rather than a UI: logs, CLI tools, startup checks and test output. For user interfaces, use <code>error</code>, <code>errors</code> or <code>details</code>, which give you structured data.</p>
+
+<h3 id="startup-check-example">Startup check example</h3>
+<pre><code class="language-js">const parsed = envSchema.validate(process.env);
+if (!parsed.valid) {
+  console.error(V.prettifyError(parsed));
+  process.exit(1);
+}
+</code></pre>
+
+<h3 id="test-failure-example">Test failure example</h3>
+<pre><code class="language-js">const r = schema.validate(sample);
+if (!r.valid) throw new Error('Sample is invalid:\\n' + V.prettifyError(r));
+</code></pre>
+
+<h2 id="message-resolution">Message resolution</h2>
+<p>Built-in messages of string, number, date and object schemas resolve through the <strong>active locale</strong> (default <code>en</code>). When several sources could provide a message, the most specific wins:</p>
+<ol>
+<li>A message you pass to the rule, such as <code>.min(3, 'Too short')</code></li>
+<li>The active locale's default message, filled with the field's <code>label()</code></li>
+</ol>
+<p>Switch language with <code>V.setLocale('fr')</code> or <code>V.config({ locale: 'fr' })</code>. See <a href="i18n.html">Internationalization</a> for everything about locales.</p>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

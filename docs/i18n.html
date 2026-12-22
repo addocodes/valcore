@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internationalization · Valcore</title>
+<meta name="description" content="Localise built-in messages, import single locales and add your own.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Internationalization</h1>
+<p class="subtitle">Localise built-in messages, import single locales and add your own.</p>
+
+<p>Valcore ships <strong>14 built-in locales</strong> — <code>en</code>, <code>es</code>, <code>fr</code>, <code>de</code>, <code>pt</code>, <code>it</code>, <code>nl</code>, <code>pl</code>, <code>tr</code>, <code>ar</code>, <code>hi</code>, <code>ja</code>, <code>ko</code>, <code>zh</code>. Built-in messages for strings, numbers, dates and objects resolve through the <strong>active locale</strong>, which defaults to <code>en</code>. You can switch locale, import single locales to keep bundles small and register your own translations.</p>
+
+<h2 id="switching-language">Switching language</h2>
+<p><code>V.setLocale(name)</code> changes the active locale. Combine it with <code>label()</code> so the field name is in the same language as the message.</p>
+<pre><code class="language-js">import V from 'valcore';
+
+V.setLocale('es');
+V.string().required().label('Correo').validate('');
+// { valid: false, error: 'Correo es obligatorio', ... }
+
+V.setLocale('ja');
+V.string().email().label('メール').validate('bad');
+// { valid: false, error: 'メール は有効なメールアドレスである必要があります', ... }
+</code></pre>
+<p>After <code>setLocale('es')</code>, the required-message template is Spanish and <code>label('Correo')</code> fills the field name. The result object is identical in structure; only the message text changes. Error <code>code</code> values do not change, so code-based logic keeps working in every language.</p>
+
+<h2 id="the-locale-api">The locale API</h2>
+<table>
+<thead>
+<tr><th>API</th><th>Signature</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>V.setLocale(name)</code></td><td><code>(name: string) =&gt; void</code></td><td>Switch the active locale.</td></tr>
+<tr><td><code>V.getLocale()</code></td><td><code>() =&gt; string</code></td><td>Get the active locale name.</td></tr>
+<tr><td><code>V.addLocale(name, msgs)</code></td><td><code>(name: string, msgs: Record&lt;string, string&gt;) =&gt; void</code></td><td>Register a new locale. Missing keys fall back to <code>en</code>.</td></tr>
+<tr><td><code>V.getLocales()</code></td><td><code>() =&gt; string[]</code></td><td>List all registered locale names.</td></tr>
+<tr><td><code>V.config({ locale })</code></td><td><code>(opts: { locale: string }) =&gt; void</code></td><td>Alias for <code>setLocale</code>.</td></tr>
+</tbody>
+</table>
+
+<h2 id="importing-one-locale">Importing one locale</h2>
+<p>Importing a single locale avoids shipping all fourteen. Import it from <code>valcore/locales/&lt;code&gt;</code>, register it and activate it:</p>
+<pre><code class="language-js">import { ja } from 'valcore/locales/ja';
+
+V.addLocale('ja', ja);
+V.setLocale('ja');
+</code></pre>
+<div class="callout callout-warn"><strong>Heads up</strong> <code>src/locales.js</code> is currently a single file exporting all packs. The <code>valcore/locales/&lt;code&gt;</code> subpath requires <code>src/locales/</code> to be a directory with per-locale files. Until the split ships, import from the aggregate: <code>import { ja } from 'valcore/locales'</code>.</div>
+<p>This is the recommended approach for apps that only need a few languages, because each locale is a separate module that bundlers can include or drop.</p>
+
+<h2 id="tweaking-a-built-in-locale">Tweaking a built-in locale</h2>
+<p>Spread a built-in locale into a new one and override only what you want to change:</p>
+<pre><code class="language-js">import { ja } from 'valcore/locales/ja';
+
+V.addLocale('ja-custom', { ...ja, required: '必須です' });
+V.setLocale('ja-custom');
+</code></pre>
+<p>Here <code>ja-custom</code> is Japanese for everything except the required message. Because <code>addLocale</code> merges with the <code>en</code> defaults, any message you omit falls back to English instead of being missing.</p>
+
+<h2 id="creating-a-custom-locale">Creating a custom locale</h2>
+<p>A locale is a plain object of message templates. <code>{field}</code> is replaced by the field's <code>label()</code>.</p>
+<pre><code class="language-js">V.addLocale('xx', {
+  required: 'MUST FILL',
+  requiredNamed: 'MUST FILL {field}',
+  mustBeEmail: 'BAD EMAIL',
+});
+V.setLocale('xx');
+</code></pre>
+
+<h3 id="full-list-of-template-keys">Full list of template keys</h3>
+<table>
+<thead>
+<tr><th>Key</th><th>Placeholders</th><th>Used by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>required</code></td><td>—</td><td><code>.required()</code> without label</td></tr>
+<tr><td><code>requiredNamed</code></td><td><code>{field}</code></td><td><code>.required()</code> with label</td></tr>
+<tr><td><code>cannotBeNull</code></td><td><code>{field}</code></td><td><code>.allowNull(false)</code></td></tr>
+<tr><td><code>mustBeString</code> / <code>mustBeNumber</code> / <code>mustBeBoolean</code> / <code>mustBeDate</code> / <code>mustBeArray</code> / <code>mustBeObject</code></td><td><code>{field}</code></td><td>type checks</td></tr>
+<tr><td><code>mustBeInteger</code> / <code>mustBePositive</code> / <code>mustBeNegative</code></td><td><code>{field}</code></td><td><code>.integer()</code>, <code>.positive()</code>, <code>.negative()</code></td></tr>
+<tr><td><code>mustBeMultiple</code> / <code>mustBeAtLeast</code> / <code>mustBeAtMost</code> / <code>mustBeGreater</code> / <code>mustBeLess</code> / <code>mustBeBetween</code></td><td><code>{field}</code>, <code>{n}</code> / <code>{min}</code>, <code>{max}</code></td><td>numeric bounds</td></tr>
+<tr><td><code>mustBeExactly</code> / <code>mustBeExactlyItems</code> / <code>mustHaveAtLeast</code> / <code>mustHaveAtMost</code></td><td><code>{field}</code>, <code>{n}</code></td><td>length/count</td></tr>
+<tr><td><code>mustMatchPattern</code> / <code>mustBeEmail</code> / <code>mustBeUrl</code> / <code>mustBeUuid</code> / <code>mustBeAlphanum</code> / <code>mustBeCreditCard</code> / <code>mustBeHex</code> / <code>mustBeBase64</code> / <code>mustBeDataUri</code> / <code>mustBeIp</code> / <code>mustBeUri</code> / <code>mustBeDomain</code></td><td><code>{field}</code></td><td>format rules</td></tr>
+<tr><td><code>mustBeOneOf</code> / <code>mustNotBeOneOf</code></td><td><code>{field}</code>, <code>{values}</code></td><td><code>.valid()</code> / <code>.invalid()</code></td></tr>
+<tr><td><code>mustBeInPast</code> / <code>mustBeInFuture</code> / <code>mustBeIso</code> / <code>mustBeTimestamp</code> / <code>mustMatchFormat</code></td><td><code>{field}</code></td><td>date rules</td></tr>
+<tr><td><code>mustBeUnique</code></td><td><code>{field}</code></td><td><code>.unique()</code></td></tr>
+<tr><td><code>mustHaveWordsAtLeast</code> / <code>mustHaveWordsAtMost</code></td><td><code>{field}</code>, <code>{min}</code> / <code>{max}</code></td><td><code>.words()</code></td></tr>
+<tr><td><code>eachWordAtLeast</code> / <code>eachWordAtMost</code></td><td><code>{min}</code> / <code>{max}</code></td><td><code>.words()</code> + <code>.min()</code>/<code>.max()</code></td></tr>
+<tr><td><code>invalidWord</code></td><td><code>{word}</code></td><td><code>.wordPattern()</code></td></tr>
+<tr><td><code>mustBeGreaterThanRef</code> / <code>mustBeLessThanRef</code> / <code>mustBeAfterRef</code> / <code>mustBeBeforeRef</code></td><td><code>{field}</code></td><td><code>greaterRef</code> / <code>lessRef</code> / <code>V.ref</code></td></tr>
+<tr><td><code>failedExternal</code></td><td><code>{field}</code></td><td><code>.external()</code></td></tr>
+<tr><td><code>noAlternative</code></td><td><code>{detail}</code></td><td><code>alternatives</code></td></tr>
+<tr><td><code>passwordUpper</code> / <code>passwordLower</code> / <code>passwordDigit</code> / <code>passwordSymbol</code></td><td>—</td><td><code>.password()</code></td></tr>
+<tr><td><code>notAllowed</code></td><td><code>{key}</code></td><td><code>.strict()</code></td></tr>
+<tr><td><code>requiredWhen</code></td><td><code>{req}</code>, <code>{key}</code></td><td><code>.dependency()</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="built-in-locale-coverage">Built-in locale coverage</h2>
+<p>Not every locale overrides every key. Coverage varies:</p>
+<table>
+<thead>
+<tr><th>Locale</th><th>Keys overridden (of ~61)</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>en</code></td><td>61 (base)</td><td>Full coverage</td></tr>
+<tr><td><code>es</code></td><td>~28</td><td>Spanish; most technical messages fall back to English</td></tr>
+<tr><td><code>fr</code></td><td>~22</td><td>French; partial</td></tr>
+<tr><td><code>de</code></td><td>~20</td><td>German; partial</td></tr>
+<tr><td><code>pt</code></td><td>~18</td><td>Portuguese; partial</td></tr>
+<tr><td><code>it</code></td><td>~17</td><td>Italian; partial</td></tr>
+<tr><td><code>nl</code></td><td>~15</td><td>Dutch; partial</td></tr>
+<tr><td><code>pl</code></td><td>~15</td><td>Polish; partial</td></tr>
+<tr><td><code>tr</code></td><td>~15</td><td>Turkish; partial</td></tr>
+<tr><td><code>ar</code></td><td>~15</td><td>Arabic; partial</td></tr>
+<tr><td><code>hi</code></td><td>~15</td><td>Hindi; partial</td></tr>
+<tr><td><code>ja</code></td><td>~15</td><td>Japanese; partial</td></tr>
+<tr><td><code>ko</code></td><td>~15</td><td>Korean; partial</td></tr>
+<tr><td><code>zh</code></td><td>~15</td><td>Chinese; partial</td></tr>
+</tbody>
+</table>
+<p>When a locale doesn't define a key, Valcore falls back to <code>en</code> (never to a missing message). To see the full coverage, inspect <code>src/locales.js</code> or call <code>V.addLocale('xx', { ...en, ...overrides })</code>.</p>
+
+<h2 id="locale-label-interaction">Locale + <code>label()</code> interaction</h2>
+<pre><code class="language-js">V.setLocale('es');
+V.string().required().label('Correo').validate('').error;   // 'Correo es obligatorio'
+V.string().required().validate('').error;                    // 'Este campo es obligatorio'
+</code></pre>
+<ul>
+<li>With <code>.label()</code>, the template is <code>requiredNamed</code> (<code>{field} …</code>).</li>
+<li>Without <code>.label()</code>, the template is <code>required</code> (no placeholder).</li>
+</ul>
+
+<h2 id="locale-error-codes">Locale + error codes</h2>
+<p>Error <code>code</code> is always the <strong>rule name</strong>, not a locale key:</p>
+<pre><code class="language-js">V.setLocale('ja');
+V.string().required().validate('').details[0].code;  // 'required'
+</code></pre>
+<p>So code-based logic (<code>details.some(d =&gt; d.code === 'email')</code>) works in every language.</p>
+
+<h2 id="adding-a-new-built-in-locale">Adding a new built-in locale</h2>
+<ol>
+<li>Add <code>export const xx = { ...base, required: '…', … }</code> to <code>src/locales.js</code>.</li>
+<li>Add <code>xx</code> to the <code>locales</code> export at the bottom.</li>
+<li>Add <code>xx</code> to the <code>valcore/locales/&lt;code&gt;</code> directory if it exists (see caveat above).</li>
+<li>Add the locale to the <code>locales</code> test in <code>test/test-locales.mjs</code>.</li>
+</ol>
+
+<h2 id="i18n-gotchas">Gotchas</h2>
+<ul>
+<li><strong><code>setLocale</code> is global</strong> — it affects every schema in the process. In server code, set the locale once at startup, not per request.</li>
+<li><strong>Per-request locales</strong> — not currently supported; use <code>details[].code</code> + your own message catalogue per request.</li>
+<li><strong><code>required</code> vs <code>requiredNamed</code></strong> — a field with a <code>.label()</code> uses <code>requiredNamed</code>. A field without uses <code>required</code>.</li>
+<li><strong>Custom locale overrides</strong> — <code>addLocale</code> merges with <code>en</code>, so a partial locale is safe. <code>setLocale('xx')</code> after <code>addLocale('xx', …)</code> activates it.</li>
+</ul>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>

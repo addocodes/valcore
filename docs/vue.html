@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue 3 · Valcore</title>
+<meta name="description" content="Vue 3 and its UI libraries: Quasar, Vuetify, PrimeVue, Element Plus, Nuxt UI, Ant Design Vue and Reka UI.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("valcore-theme-v2")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight-theme.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header class="header">
+  <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+  <a href="index.html" class="header-brand"><img class="logo-img" src="assets/favicon-32x32.png" alt="" width="28" height="28"> Valcore</a>
+  <button class="search-trigger" aria-label="Search docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+  <nav class="header-nav">
+    <a href="installation.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="performance.html">Performance</a>
+    <a href="interop.html">Interop</a>
+    <a href="presets.html#field-presets">Presets</a>
+    <a href="frameworks.html">Frontend</a>
+    <a href="backend.html">Backend</a>
+    <a href="changelog.html" class="version-badge">v1.1.0</a>
+    <a class="gh-link" href="https://github.com/addocodes/valcore" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span class="ts-knob"><svg class="ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ts-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </nav>
+</header>
+<main class="main"><div class="main-inner">
+<h1>Vue 3</h1>
+<p class="subtitle">Vue 3 and its UI libraries: Quasar, Vuetify, PrimeVue, Element Plus, Nuxt UI, Ant Design Vue and Reka UI.</p>
+
+<p>Vue 3 uses reactive <code>ref</code>s, so <code>V.forVue(schema, ref, opts)</code> takes a ref and returns computed values (<code>value</code>, <code>error</code>, <code>errors</code>, <code>valid</code>) that update as the ref changes, plus a <code>rules</code> array for libraries such as Quasar and Vuetify. Because Valcore does not import Vue, you pass Vue's <code>computed</code> through <code>opts.vue</code>.</p>
+
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import V from 'valcore';
+
+const email = ref('');
+const field = V.forVue(V.string().required().email(), email, {
+  label: 'Email',
+  vue: { computed },
+});
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input v-model=&quot;field.value&quot; /&gt;
+  &lt;span v-if=&quot;field.error&quot;&gt;{{ field.error }}&lt;/span&gt;
+  &lt;button :disabled=&quot;!field.valid&quot;&gt;Submit&lt;/button&gt;
+&lt;/template&gt;
+</code></pre>
+
+<hr />
+<h2 id="core-adapter-chainable-and-mini">Core adapter, chainable and mini</h2>
+<p>The core adapter works with plain inputs and any library without a dedicated helper.</p>
+<p><strong>Chainable build.</strong> The schema <code>V.string().required().email()</code> is created once. It is handed to the <code>V.forVue</code> core adapter together with a <code>ref</code>; the helper returns a controller exposing <code>error</code>, <code>valid</code>, <code>validate()</code> and <code>validateAsync()</code> shaped for this setup. In the example, the template reads <code>error</code> and the <code>blur</code> handler triggers validation. Because the helper comes from the main <code>valcore</code> package, this version supports every chainable feature, such as <code>V.ref()</code> and <code>when()</code>.</p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+
+const email = ref('');
+const field = V.forVue(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input v-model=&quot;email&quot; @blur=&quot;field.validate(email)&quot; /&gt;
+  &lt;span v-if=&quot;field.error&quot; role=&quot;alert&quot;&gt;{{ field.error }}&lt;/span&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>Mini build.</strong> The mini build has no framework helpers. Instead, <code>pipe()</code> composes the rules and <code>toValidator()</code> turns them into a plain function that returns the usual result object. The example keeps a <code>touched</code> flag so the error only appears after the user interacts, then computes <code>error</code> from <code>validate(value)</code>. Wire it into Vue 3 the same way as the chainable version, and nothing but the functions you import is added to your bundle:</p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+const email = ref('');
+const touched = ref(false);
+const error = computed(() =&gt; (touched.value ? validate(email.value).error : null));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input v-model=&quot;email&quot; @blur=&quot;touched = true&quot; :aria-invalid=&quot;!!error&quot; /&gt;
+  &lt;span v-if=&quot;error&quot; role=&quot;alert&quot;&gt;{{ error }}&lt;/span&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="quasar">Quasar</h2>
+<p>Quasar validates through a <code>rules</code> array of functions that return <code>true</code> or an error string, which is exactly what the helper returns in <code>field.rules</code>. For whole forms, <code>presets.toRulesMap()</code> builds a rules map from an object schema.</p>
+<p><strong>Chainable build.</strong> The schema <code>V.string().required().email()</code> is created once. It is handed to the <code>V.quasar</code> named helper together with a <code>ref</code>; the helper returns a controller exposing <code>error</code>, <code>valid</code>, <code>validate()</code> and <code>validateAsync()</code> shaped for this setup. In the example, the template reads <code>error</code> and the <code>blur</code> handler triggers validation.</p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+
+const email = ref('');
+const field = V.quasar(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;q-input v-model=&quot;email&quot; label=&quot;Email&quot; lazy-rules :rules=&quot;field.rules&quot; /&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>Mini build.</strong> The mini build has no framework helpers. Instead, <code>pipe()</code> composes the rules and <code>toValidator()</code> turns them into a plain function that returns the usual result object. The example keeps a <code>touched</code> flag so the error only appears after the user interacts, then computes <code>error</code> from <code>validate(value)</code>. Wire it into Quasar the same way as the chainable version, and nothing but the functions you import is added to your bundle:</p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+const email = ref('');
+const touched = ref(false);
+const error = computed(() =&gt; (touched.value ? validate(email.value).error : null));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;q-input v-model=&quot;email&quot; label=&quot;Email&quot; @blur=&quot;touched = true&quot; :error=&quot;!!error&quot; :error-message=&quot;error&quot; /&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="vuetify">Vuetify</h2>
+<p>Vuetify accepts the same rule functions as Quasar and also exposes <code>error</code> and <code>error-messages</code> props, which the helper provides under <code>inputProps</code>.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+
+const email = ref('');
+const field = V.vuetify(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;v-text-field v-model=&quot;email&quot; label=&quot;Email&quot; :rules=&quot;field.rules&quot; :error=&quot;field.inputProps.error&quot; :error-messages=&quot;field.inputProps['error-messages']&quot; /&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+const email = ref('');
+const touched = ref(false);
+const error = computed(() =&gt; (touched.value ? validate(email.value).error : null));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;v-text-field v-model=&quot;email&quot; label=&quot;Email&quot; @blur=&quot;touched = true&quot; :error=&quot;!!error&quot; :error-messages=&quot;error ? [error] : []&quot; /&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="primevue">PrimeVue</h2>
+<p>PrimeVue inputs expose an <code>invalid</code> flag, so the adapter drives the invalid state and a <code>Message</code> renders the text.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+import InputText from 'primevue/inputtext';
+import Message from 'primevue/message';
+
+const email = ref('');
+const field = V.primevue(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;InputText v-model=&quot;email&quot; :invalid=&quot;!!field.error&quot; @blur=&quot;field.validate(email)&quot; /&gt;
+  &lt;Message v-if=&quot;field.error&quot; severity=&quot;error&quot; size=&quot;small&quot; variant=&quot;simple&quot;&gt;{{ field.error }}&lt;/Message&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import InputText from 'primevue/inputtext';
+import Message from 'primevue/message';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+const email = ref('');
+const touched = ref(false);
+const error = computed(() =&gt; (touched.value ? validate(email.value).error : null));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;InputText v-model=&quot;email&quot; :invalid=&quot;!!error&quot; @blur=&quot;touched = true&quot; /&gt;
+  &lt;Message v-if=&quot;error&quot; severity=&quot;error&quot; size=&quot;small&quot; variant=&quot;simple&quot;&gt;{{ error }}&lt;/Message&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="element-plus">Element Plus</h2>
+<p><code>el-form-item</code> accepts an external <code>error</code> string, so the adapter result is bound directly and Element Plus handles the styling.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+
+const email = ref('');
+const field = V.elementPlus(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;el-form-item label=&quot;Email&quot; :error=&quot;field.error&quot;&gt;
+    &lt;el-input v-model=&quot;email&quot; @blur=&quot;field.validate(email)&quot; /&gt;
+  &lt;/el-form-item&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+const email = ref('');
+const touched = ref(false);
+const error = computed(() =&gt; (touched.value ? validate(email.value).error : null));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;el-form-item label=&quot;Email&quot; :error=&quot;error&quot;&gt;
+    &lt;el-input v-model=&quot;email&quot; @blur=&quot;touched = true&quot; /&gt;
+  &lt;/el-form-item&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="nuxt-ui">Nuxt UI</h2>
+<p><code>UFormField</code> shows the string passed to <code>error</code> beneath the input, so no extra markup is required.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+
+const email = ref('');
+const field = V.nuxtUI(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UFormField label=&quot;Email&quot; :error=&quot;field.error&quot;&gt;
+    &lt;UInput v-model=&quot;email&quot; @blur=&quot;field.validate(email)&quot; /&gt;
+  &lt;/UFormField&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+const email = ref('');
+const touched = ref(false);
+const error = computed(() =&gt; (touched.value ? validate(email.value).error : null));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UFormField label=&quot;Email&quot; :error=&quot;error&quot;&gt;
+    &lt;UInput v-model=&quot;email&quot; @blur=&quot;touched = true&quot; /&gt;
+  &lt;/UFormField&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="ant-design-vue">Ant Design Vue</h2>
+<p>Ant Design Vue controls feedback through <code>validate-status</code> and <code>help</code> on the form item.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+
+const email = ref('');
+const field = V.antDesignVue(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;a-form-item label=&quot;Email&quot; :validate-status=&quot;!!field.error ? 'error' : ''&quot; :help=&quot;field.error&quot;&gt;
+    &lt;a-input v-model:value=&quot;email&quot; @blur=&quot;field.validate(email)&quot; /&gt;
+  &lt;/a-form-item&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+const email = ref('');
+const touched = ref(false);
+const error = computed(() =&gt; (touched.value ? validate(email.value).error : null));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;a-form-item label=&quot;Email&quot; :validate-status=&quot;!!error ? 'error' : ''&quot; :help=&quot;error&quot;&gt;
+    &lt;a-input v-model:value=&quot;email&quot; @blur=&quot;touched = true&quot; /&gt;
+  &lt;/a-form-item&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<h2 id="reka-ui">Reka UI</h2>
+<p>Reka UI is headless, so you own the markup. The adapter supplies the error text and state; you bind them to ARIA attributes.</p>
+<p><strong>Chainable build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+import { Label } from 'reka-ui';
+
+const email = ref('');
+const field = V.rekaUI(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;Label for=&quot;email&quot;&gt;Email&lt;/Label&gt;
+  &lt;input id=&quot;email&quot; v-model=&quot;email&quot; :aria-invalid=&quot;!!field.error&quot; @blur=&quot;field.validate(email)&quot; /&gt;
+  &lt;p v-if=&quot;field.error&quot; role=&quot;alert&quot;&gt;{{ field.error }}&lt;/p&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>Mini build.</strong></p>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref, computed } from 'vue';
+import { string, required, email as isEmail, pipe, toValidator } from 'valcore/mini';
+import { Label } from 'reka-ui';
+
+const validate = toValidator(
+  pipe(string(), required('Email is required'), isEmail('Enter a valid email')),
+);
+
+const email = ref('');
+const touched = ref(false);
+const error = computed(() =&gt; (touched.value ? validate(email.value).error : null));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;Label for=&quot;email&quot;&gt;Email&lt;/Label&gt;
+  &lt;input id=&quot;email&quot; v-model=&quot;email&quot; :aria-invalid=&quot;!!error&quot; @blur=&quot;touched = true&quot; /&gt;
+  &lt;p v-if=&quot;error&quot; role=&quot;alert&quot;&gt;{{ error }}&lt;/p&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout callout-info"><strong>Note</strong> Both versions run the same rules and produce the same <code>{ valid, error, errors, details, value }</code> result. Choose the mini build when bundle size matters and you do not need cross-field references or the other chainable-only features.</div>
+
+<hr />
+<h2 id="common-vue-3-patterns">Common Vue 3 patterns</h2>
+
+<h3 id="multiple-fields-with-one-object-schema">Multiple fields with one object schema</h3>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { reactive } from 'vue';
+import V from 'valcore';
+
+const form = reactive({ email: '', password: '', fullName: '' });
+const schema = V.object({
+  email:    V.string().required().email(),
+  password: V.string().required().min(8),
+  fullName: V.string().required().words({ min: 2, max: 4 }),
+}).abortEarly(false);
+
+const field = V.forVue(schema, { value: form }, { label: 'Form' });
+&lt;/script&gt;
+</code></pre>
+
+<h3 id="with-veevalidate-like-rules">With VeeValidate-like rules</h3>
+<p>Use the <code>.rules</code> array directly:</p>
+<pre><code class="language-vue">&lt;q-input v-model=&quot;email&quot; :rules=&quot;field.rules&quot; /&gt;
+</code></pre>
+
+<h3 id="with-primevue">With PrimeVue</h3>
+<pre><code class="language-vue">&lt;InputText v-model=&quot;email&quot; :invalid=&quot;!!field.error&quot; @blur=&quot;field.validate(email)&quot; /&gt;
+&lt;Message v-if=&quot;field.error&quot; severity=&quot;error&quot; size=&quot;small&quot; variant=&quot;simple&quot;&gt;{{ field.error }}&lt;/Message&gt;
+</code></pre>
+
+<h3 id="showing-errors-after-blur">Showing errors after blur</h3>
+<pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue';
+import V from 'valcore';
+const email = ref('');
+const touched = ref(false);
+const field = V.forVue(V.string().required().email(), email, { label: 'Email' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input v-model=&quot;field.value&quot; @blur=&quot;touched = true&quot; :aria-invalid=&quot;!!field.error&quot; /&gt;
+  &lt;span v-if=&quot;touched &amp;&amp; field.error&quot; role=&quot;alert&quot;&gt;{{ field.error }}&lt;/span&gt;
+&lt;/template&gt;
+</code></pre>
+
+<h3 id="vue-3-gotchas">Gotchas</h3>
+<ul>
+<li><strong><code>field.inputProps</code> is a snapshot</strong> unless you pass <code>vue: { computed }</code>. Read <code>field.error</code> / <code>field.valid</code> (getters) instead.</li>
+<li><strong><code>field.value</code> setter mutates the ref</strong> — <code>field.value = 'x'</code> works.</li>
+<li><strong><code>rules</code> array is synchronous</strong> — async rules are skipped in the sync path; use <code>field.validateAsync</code>.</li>
+<li><strong>No <code>error-message</code> prop unless you use <code>V.quasar</code> / <code>V.vuetify</code></strong> — <code>V.forVue</code> alone returns <code>inputProps</code> with ARIA only.</li>
+</ul>
+
+</div></main>
+<footer class="footer"></footer>
+<script src="assets/version.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/highlight.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/theme-switch.js"></script>
+</body>
+</html>
